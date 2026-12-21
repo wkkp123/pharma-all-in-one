@@ -800,9 +800,10 @@ function openQuickPeekDrug(drugId) {
   };
 
   body.dataset.hlCard = drug.id;
+  const qpBotanyMeta = [drug.origin_plant_ko, drug.medicinal_part_ko].filter(Boolean);
   body.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <span style="font-size:11px;color:#64748b;">드래그해서 형광펜 표시 가능</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+      ${qpBotanyMeta.length ? `<span class="botany-origin-pill">🌱 ${hl(drug.origin_plant_ko || "")}${drug.medicinal_part_ko ? ` <span class="botany-part-sep">·</span> <span class="botany-part-text">${hl(drug.medicinal_part_ko)}</span>` : ""}</span>` : `<span style="font-size:11px;color:#64748b;">드래그해서 형광펜 표시 가능</span>`}
       <div class="card-check-group">
         <button class="card-chk-btn ${checks.includes(1) ? "on-1" : ""}" data-chk-item="${esc(drug.id)}" data-chk-slot="1">1</button>
         <button class="card-chk-btn ${checks.includes(2) ? "on-2" : ""}" data-chk-item="${esc(drug.id)}" data-chk-slot="2">2</button>
@@ -912,7 +913,7 @@ function renderGlobalSearch(query, dropdown) {
   const ql = query.toLowerCase();
   const matchedDrugs = state.data.drugs
     .filter((d) =>
-      [d.name_ko, ...d.aliases, d.latin_name, d.family_name_ko, d.main_mnemonics.botany, d.main_mnemonics.pharmacognosy, ...d.origin_plants.map((o) => o.plant_name)]
+      [d.name_ko, ...d.aliases, d.latin_name, d.family_name_ko, d.origin_plant_ko, d.medicinal_part_ko, d.main_mnemonics.botany, d.main_mnemonics.pharmacognosy, ...d.origin_plants.map((o) => o.plant_name)]
         .join(" ")
         .toLowerCase()
         .includes(ql)
@@ -1022,7 +1023,7 @@ function renderDrugsView(container) {
           if (fSearch) {
             const hay = [
               fam.name_ko, fam.name_latin, fam.family_mnemonic,
-              d.name_ko, ...d.aliases, d.latin_name,
+              d.name_ko, ...d.aliases, d.latin_name, d.origin_plant_ko, d.medicinal_part_ko,
               d.main_mnemonics.botany, d.main_mnemonics.pharmacognosy,
               ...d.origin_plants.map((o) => o.plant_name),
             ].join(" ").toLowerCase();
@@ -1195,6 +1196,11 @@ function renderDrugCardHTML(drug) {
         <div class="detail-title-row">
           <h3 class="drug-card-title">${hl(drug.name_ko)}</h3>
           ${drug.latin_name ? `<span class="detail-latin">${hl(drug.latin_name)}</span>` : ""}
+          ${
+            drug.origin_plant_ko || drug.medicinal_part_ko
+              ? `<span class="botany-origin-pill" title="기원식물 · 약용부위">🌱 ${hl(drug.origin_plant_ko || "")}${drug.medicinal_part_ko ? ` <span class="botany-part-sep">·</span> <span class="botany-part-text">${hl(drug.medicinal_part_ko)}</span>` : ""}</span>`
+              : ""
+          }
           ${aliasesExtra.length ? `<span class="alias-inline">· ${hl(aliasesExtra.join(", "))}</span>` : ""}
         </div>
 

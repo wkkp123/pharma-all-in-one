@@ -977,7 +977,9 @@
       },
       "np_compound_ids": [
         "np_daidzein"
-      ]
+      ],
+      "origin_plant_ko": "칡",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_2_감초",
@@ -1057,7 +1059,9 @@
         "np_glycyrrhetic_acid",
         "np_glycyrrhizin",
         "np_formononetin"
-      ]
+      ],
+      "origin_plant_ko": "만주감초·광과감초·창과감초",
+      "medicinal_part_ko": "뿌리 및 뿌리줄기"
     },
     {
       "id": "drug_3_고삼",
@@ -1143,7 +1147,9 @@
       },
       "np_compound_ids": [
         "np_matrine"
-      ]
+      ],
+      "origin_plant_ko": "고삼(도둑놈의지팡이)",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_4_황기",
@@ -1217,7 +1223,9 @@
       },
       "np_compound_ids": [
         "np_formononetin"
-      ]
+      ],
+      "origin_plant_ko": "황기·몽골황기",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_5_괴화",
@@ -1289,7 +1297,9 @@
       },
       "np_compound_ids": [
         "np_rutin"
-      ]
+      ],
+      "origin_plant_ko": "회화나무",
+      "medicinal_part_ko": "꽃·꽃봉오리"
     },
     {
       "id": "drug_6_괴각",
@@ -1335,7 +1345,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "회화나무",
+      "medicinal_part_ko": "성숙한 열매"
     },
     {
       "id": "drug_7_결명자",
@@ -1374,7 +1386,9 @@
         "np_emodin",
         "np_chrysophanol",
         "np_sennoside_a"
-      ]
+      ],
+      "origin_plant_ko": "결명차",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_8_산두근",
@@ -1441,7 +1455,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "베트남괴(월남괴)",
+      "medicinal_part_ko": "뿌리 및 뿌리줄기"
     },
     {
       "id": "drug_9_소목",
@@ -1479,7 +1495,9 @@
       },
       "np_compound_ids": [
         "np_aesculin"
-      ]
+      ],
+      "origin_plant_ko": "소목(다목)",
+      "medicinal_part_ko": "심재"
     },
     {
       "id": "drug_10_보골지",
@@ -1515,7 +1533,9 @@
       },
       "np_compound_ids": [
         "np_psoralen"
-      ]
+      ],
+      "origin_plant_ko": "보골지(개암풀)",
+      "medicinal_part_ko": "성숙한 열매"
     },
     {
       "id": "drug_11_사원자",
@@ -1569,7 +1589,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "편경황기",
+      "medicinal_part_ko": "성숙한 종자"
     },
     {
       "id": "drug_12_합환피",
@@ -1603,7 +1625,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "자귀나무",
+      "medicinal_part_ko": "줄기껍질"
     },
     {
       "id": "drug_13_카라발두",
@@ -1644,7 +1668,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "칼라바르콩(Physostigma venenosum)",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_14_센나엽",
@@ -1680,7 +1706,9 @@
       },
       "np_compound_ids": [
         "np_sennoside_a"
-      ]
+      ],
+      "origin_plant_ko": "센나(협엽·첨엽센나)",
+      "medicinal_part_ko": "작은 잎(소엽)"
     },
     {
       "id": "drug_15_감국",
@@ -1748,7 +1776,9 @@
           "q_natprod_312"
         ]
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "감국·국화",
+      "medicinal_part_ko": "꽃(두상화서)"
     },
     {
       "id": "drug_16_제충국",
@@ -1788,7 +1818,9 @@
       },
       "np_compound_ids": [
         "np_pyrethrin_i"
-      ]
+      ],
+      "origin_plant_ko": "제충국(흰제충국)",
+      "medicinal_part_ko": "꽃(두상화서)"
     },
     {
       "id": "drug_17_홍화",
@@ -1864,7 +1896,9 @@
           "q_natprod_425"
         ]
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "잇꽃",
+      "medicinal_part_ko": "꽃(관상화)"
     },
     {
       "id": "drug_18_백출",
@@ -1938,7 +1972,9 @@
       },
       "np_compound_ids": [
         "np_atractylone"
-      ]
+      ],
+      "origin_plant_ko": "삽주·큰꽃삽주",
+      "medicinal_part_ko": "뿌리줄기(주피 제거)"
     },
     {
       "id": "drug_19_창출",
@@ -1996,7 +2032,9 @@
       "np_compound_ids": [
         "np_atractylone",
         "np_beta_eudesmol"
-      ]
+      ],
+      "origin_plant_ko": "모창출·북창출(삽주)",
+      "medicinal_part_ko": "뿌리줄기"
     },
     {
       "id": "drug_20_인진호",
@@ -2043,7 +2081,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "사철쑥·더위지기",
+      "medicinal_part_ko": "지상부(어린 싹)"
     },
     {
       "id": "drug_21_창이자",
@@ -2085,7 +2125,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "도꼬마리",
+      "medicinal_part_ko": "열매"
     },
     {
       "id": "drug_22_포공영",
@@ -2121,7 +2163,9 @@
       },
       "np_compound_ids": [
         "np_caffeic_acid"
-      ]
+      ],
+      "origin_plant_ko": "민들레·서양민들레",
+      "medicinal_part_ko": "전초"
     },
     {
       "id": "drug_23_대계",
@@ -2153,7 +2197,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "엉겅퀴",
+      "medicinal_part_ko": "지상부·뿌리"
     },
     {
       "id": "drug_24_소계",
@@ -2185,7 +2231,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "조뱅이",
+      "medicinal_part_ko": "지상부"
     },
     {
       "id": "drug_25_목향",
@@ -2224,7 +2272,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "목향(운목향)",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_26_애엽",
@@ -2280,7 +2330,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "쑥·황해쑥",
+      "medicinal_part_ko": "잎·어린 줄기"
     },
     {
       "id": "drug_27_선복화",
@@ -2323,7 +2375,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "금불초·가는잎금불초",
+      "medicinal_part_ko": "꽃(두상화서)"
     },
     {
       "id": "drug_28_희렴",
@@ -2361,7 +2415,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "털진득찰·진득찰",
+      "medicinal_part_ko": "지상부"
     },
     {
       "id": "drug_29_청호",
@@ -2402,7 +2458,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "개똥쑥·개사철쑥",
+      "medicinal_part_ko": "지상부"
     },
     {
       "id": "drug_30_당귀",
@@ -2472,7 +2530,9 @@
       "np_compound_ids": [
         "np_ferulic_acid",
         "np_ligustilide"
-      ]
+      ],
+      "origin_plant_ko": "참당귀",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_31_시호",
@@ -2528,7 +2588,9 @@
       },
       "np_compound_ids": [
         "np_saikogenin_a"
-      ]
+      ],
+      "origin_plant_ko": "시호·북시호",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_32_천궁",
@@ -2578,7 +2640,9 @@
       "np_compound_ids": [
         "np_ferulic_acid",
         "np_ligustilide"
-      ]
+      ],
+      "origin_plant_ko": "천궁·일천궁",
+      "medicinal_part_ko": "뿌리줄기"
     },
     {
       "id": "drug_33_백지",
@@ -2637,7 +2701,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "구릿대",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_34_강활",
@@ -2678,7 +2744,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "강활·관엽강활",
+      "medicinal_part_ko": "뿌리 및 뿌리줄기"
     },
     {
       "id": "drug_35_회향",
@@ -2756,7 +2824,9 @@
       },
       "np_compound_ids": [
         "np_anethole"
-      ]
+      ],
+      "origin_plant_ko": "회향",
+      "medicinal_part_ko": "열매"
     },
     {
       "id": "drug_36_방풍",
@@ -2790,7 +2860,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "방풍",
+      "medicinal_part_ko": "뿌리 및 뿌리줄기"
     },
     {
       "id": "drug_37_사상자",
@@ -2824,7 +2896,9 @@
       },
       "np_compound_ids": [
         "np_osthol"
-      ]
+      ],
+      "origin_plant_ko": "사상자·벌사상자",
+      "medicinal_part_ko": "열매"
     },
     {
       "id": "drug_38_독활",
@@ -2886,7 +2960,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "땅두릅(독활)",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_39_인삼",
@@ -2957,7 +3033,9 @@
       "np_compound_ids": [
         "np_protopanaxadiol",
         "np_protopanaxatriol"
-      ]
+      ],
+      "origin_plant_ko": "인삼",
+      "medicinal_part_ko": "뿌리(잔뿌리·코르크층 제거)"
     },
     {
       "id": "drug_40_오가피",
@@ -3004,7 +3082,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "오갈피나무·세주오갈피",
+      "medicinal_part_ko": "뿌리껍질(근피)"
     },
     {
       "id": "drug_41_삼칠",
@@ -3045,7 +3125,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "삼칠삼",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_42_부자",
@@ -3174,7 +3256,9 @@
       },
       "np_compound_ids": [
         "np_aconitine"
-      ]
+      ],
+      "origin_plant_ko": "오두(바꽃)",
+      "medicinal_part_ko": "자근(가공·법제)"
     },
     {
       "id": "drug_43_초오",
@@ -3243,7 +3327,9 @@
       },
       "np_compound_ids": [
         "np_aconitine"
-      ]
+      ],
+      "origin_plant_ko": "이삭바꽃·오두",
+      "medicinal_part_ko": "덩이뿌리(괴근)"
     },
     {
       "id": "drug_44_위령선",
@@ -3280,7 +3366,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "으아리·참으아리",
+      "medicinal_part_ko": "뿌리 및 뿌리줄기"
     },
     {
       "id": "drug_45_승마",
@@ -3311,7 +3399,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "승마·황새승마",
+      "medicinal_part_ko": "뿌리줄기"
     },
     {
       "id": "drug_46_황련",
@@ -3397,7 +3487,9 @@
       "np_compound_ids": [
         "np_berberine",
         "np_palmatine"
-      ]
+      ],
+      "origin_plant_ko": "황련·삼각엽황련",
+      "medicinal_part_ko": "뿌리줄기"
     },
     {
       "id": "drug_47_백두옹",
@@ -3431,7 +3523,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "할미꽃",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_48_세신",
@@ -3477,7 +3571,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "족도리풀·만주족도리풀",
+      "medicinal_part_ko": "뿌리 및 뿌리줄기"
     },
     {
       "id": "drug_49_용담",
@@ -3534,7 +3630,9 @@
         "np_swertiamarin",
         "np_gentiopicroside",
         "np_amarogentin"
-      ]
+      ],
+      "origin_plant_ko": "용담·과남풀",
+      "medicinal_part_ko": "뿌리 및 뿌리줄기"
     },
     {
       "id": "drug_50_당약",
@@ -3575,7 +3673,9 @@
         "np_swertiamarin",
         "np_gentiopicroside",
         "np_amarogentin"
-      ]
+      ],
+      "origin_plant_ko": "쓴풀",
+      "medicinal_part_ko": "전초"
     },
     {
       "id": "drug_51_우슬",
@@ -3642,7 +3742,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "쇠무릎·회우슬",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_52_울금",
@@ -3690,7 +3792,9 @@
       },
       "np_compound_ids": [
         "np_curcumin"
-      ]
+      ],
+      "origin_plant_ko": "강황·온울금",
+      "medicinal_part_ko": "덩이뿌리(괴근)"
     },
     {
       "id": "drug_53_건강",
@@ -3749,7 +3853,9 @@
           "q_natprod_498"
         ]
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "생강",
+      "medicinal_part_ko": "뿌리줄기(건조)"
     },
     {
       "id": "drug_54_강황",
@@ -3831,7 +3937,9 @@
       },
       "np_compound_ids": [
         "np_curcumin"
-      ]
+      ],
+      "origin_plant_ko": "강황",
+      "medicinal_part_ko": "뿌리줄기(근경)"
     },
     {
       "id": "drug_55_원지",
@@ -3901,7 +4009,9 @@
           "q_natprod_241"
         ]
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "원지",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_56_자근",
@@ -3920,10 +4030,6 @@
         "pharmacognosy": "니 또 sperm 자근자근 씹고있네"
       },
       "origin_plants": [
-        {
-          "plant_name": "오두",
-          "detail": "미나리아재비과 Ranunculaceae 천오(모근의 괴근) Aconiti Tuber 부자(자근) A. Lateralis Radix Preparata"
-        },
         {
           "plant_name": "지치",
           "detail": "지치과 Boraginaceae 자근(뿌리) Lithospermi Radix"
@@ -3965,7 +4071,9 @@
       },
       "np_compound_ids": [
         "np_shikonin"
-      ]
+      ],
+      "origin_plant_ko": "지치",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_57_작약",
@@ -4033,7 +4141,9 @@
       },
       "np_compound_ids": [
         "np_paeoniflorin"
-      ]
+      ],
+      "origin_plant_ko": "작약",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_58_목단피",
@@ -4085,7 +4195,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "모란",
+      "medicinal_part_ko": "뿌리껍질(근피)"
     },
     {
       "id": "drug_59_지황",
@@ -4164,7 +4276,9 @@
       },
       "np_compound_ids": [
         "np_catalpol"
-      ]
+      ],
+      "origin_plant_ko": "지황",
+      "medicinal_part_ko": "뿌리(생·건·숙)"
     },
     {
       "id": "drug_60_현삼",
@@ -4228,7 +4342,9 @@
       },
       "np_compound_ids": [
         "np_aucubin"
-      ]
+      ],
+      "origin_plant_ko": "현삼·토현삼",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_61_디기탈리스",
@@ -4289,7 +4405,9 @@
         "np_digitoxin",
         "np_digoxin",
         "np_luteolin"
-      ]
+      ],
+      "origin_plant_ko": "디기탈리스",
+      "medicinal_part_ko": "잎"
     },
     {
       "id": "drug_62_하수오",
@@ -4367,7 +4485,9 @@
         "np_emodin",
         "np_aloe_emodin",
         "np_resveratrol"
-      ]
+      ],
+      "origin_plant_ko": "하수오(적하수오)",
+      "medicinal_part_ko": "덩이뿌리(괴근)"
     },
     {
       "id": "drug_63_대황",
@@ -4486,7 +4606,9 @@
         "np_catechin",
         "np_epigallocatechin_gallate_egcg",
         "np_rhaponticin"
-      ]
+      ],
+      "origin_plant_ko": "장엽대황·당고특대황",
+      "medicinal_part_ko": "뿌리줄기"
     },
     {
       "id": "drug_64_단삼",
@@ -4569,7 +4691,9 @@
       },
       "np_compound_ids": [
         "np_tanshinone_iia"
-      ]
+      ],
+      "origin_plant_ko": "단삼",
+      "medicinal_part_ko": "뿌리 및 뿌리줄기"
     },
     {
       "id": "drug_65_황금",
@@ -4643,7 +4767,9 @@
       },
       "np_compound_ids": [
         "np_baicalein"
-      ]
+      ],
+      "origin_plant_ko": "속썩은풀(황금)",
+      "medicinal_part_ko": "뿌리(주피 제거)"
     },
     {
       "id": "drug_66_곽향",
@@ -4684,7 +4810,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "배초향·광곽향",
+      "medicinal_part_ko": "지상부"
     },
     {
       "id": "drug_67_박하",
@@ -4760,7 +4888,9 @@
       },
       "np_compound_ids": [
         "np_menthol"
-      ]
+      ],
+      "origin_plant_ko": "박하",
+      "medicinal_part_ko": "지상부"
     },
     {
       "id": "drug_68_자소엽",
@@ -4805,7 +4935,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "차즈기(소엽)",
+      "medicinal_part_ko": "잎 및 끝가지"
     },
     {
       "id": "drug_69_익모초",
@@ -4854,7 +4986,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "익모초",
+      "medicinal_part_ko": "지상부"
     },
     {
       "id": "drug_70_형개",
@@ -4910,7 +5044,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "형개",
+      "medicinal_part_ko": "꽃이삭(화수)·지상부"
     },
     {
       "id": "drug_71_길경",
@@ -4974,7 +5110,9 @@
           "q_natprod_240"
         ]
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "도라지",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_72_당삼",
@@ -5026,7 +5164,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "만삼·당삼",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_73_잔대",
@@ -5064,7 +5204,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "잔대·층층잔대",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_74_맥문동",
@@ -5110,7 +5252,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "맥문동·소엽맥문동",
+      "medicinal_part_ko": "뿌리의 팽대부(괴근)"
     },
     {
       "id": "drug_75_절패모",
@@ -5151,7 +5295,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "절패모",
+      "medicinal_part_ko": "비늘줄기(인경)"
     },
     {
       "id": "drug_76_천패모",
@@ -5199,7 +5345,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "천패모·암자패모",
+      "medicinal_part_ko": "비늘줄기(인경)"
     },
     {
       "id": "drug_77_지모",
@@ -5286,7 +5434,9 @@
       },
       "np_compound_ids": [
         "np_sarsasapogenin"
-      ]
+      ],
+      "origin_plant_ko": "지모",
+      "medicinal_part_ko": "뿌리줄기"
     },
     {
       "id": "drug_78_황정",
@@ -5346,7 +5496,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "층층둥굴레·진황정",
+      "medicinal_part_ko": "뿌리줄기"
     },
     {
       "id": "drug_79_노회",
@@ -5404,7 +5556,9 @@
       "np_compound_ids": [
         "np_chrysophanol",
         "np_aloe_emodin"
-      ]
+      ],
+      "origin_plant_ko": "알로에(케이프알로에 등)",
+      "medicinal_part_ko": "잎의 액즙(건조)"
     },
     {
       "id": "drug_80_천문동",
@@ -5452,7 +5606,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "천문동",
+      "medicinal_part_ko": "덩이뿌리(괴근)"
     },
     {
       "id": "drug_81_콜히쿰자",
@@ -5488,7 +5644,9 @@
           "q_natprod_488"
         ]
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "콜히쿰(Colchicum autumnale)",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_82_반하",
@@ -5561,7 +5719,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "끼무릇",
+      "medicinal_part_ko": "덩이줄기(괴경, 코르크층 제거)"
     },
     {
       "id": "drug_83_천남성",
@@ -5613,7 +5773,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "천남성·큰천남성",
+      "medicinal_part_ko": "덩이줄기(괴경)"
     },
     {
       "id": "drug_84_방기",
@@ -5681,7 +5843,9 @@
       "np_compound_ids": [
         "np_tubocurarine",
         "np_sinomenine"
-      ]
+      ],
+      "origin_plant_ko": "청풍등·방기",
+      "medicinal_part_ko": "줄기 및 뿌리줄기"
     },
     {
       "id": "drug_85_산약",
@@ -5752,7 +5916,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "마·참마",
+      "medicinal_part_ko": "뿌리줄기(담근체)"
     },
     {
       "id": "drug_86_구기자",
@@ -5822,7 +5988,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "구기자나무",
+      "medicinal_part_ko": "열매"
     },
     {
       "id": "drug_87_지골피",
@@ -5863,7 +6031,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "구기자나무",
+      "medicinal_part_ko": "뿌리껍질(근피)"
     },
     {
       "id": "drug_88_다투라",
@@ -5926,7 +6096,9 @@
       },
       "np_compound_ids": [
         "np_atropine"
-      ]
+      ],
+      "origin_plant_ko": "독말풀(흰독말풀)",
+      "medicinal_part_ko": "잎·지상부"
     },
     {
       "id": "drug_89_스코폴리아",
@@ -5987,7 +6159,9 @@
       },
       "np_compound_ids": [
         "np_atropine"
-      ]
+      ],
+      "origin_plant_ko": "미치광이풀",
+      "medicinal_part_ko": "뿌리줄기 및 뿌리"
     },
     {
       "id": "drug_90_벨라돈나",
@@ -6025,7 +6199,9 @@
       },
       "np_compound_ids": [
         "np_atropine"
-      ]
+      ],
+      "origin_plant_ko": "벨라돈나",
+      "medicinal_part_ko": "뿌리·잎"
     },
     {
       "id": "drug_91_천마",
@@ -6076,7 +6252,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "천마",
+      "medicinal_part_ko": "덩이줄기(괴경, 쪄서 건조)"
     },
     {
       "id": "drug_92_택사",
@@ -6126,7 +6304,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "질경이택사·택사",
+      "medicinal_part_ko": "덩이줄기(괴경)"
     },
     {
       "id": "drug_93_향부자",
@@ -6176,7 +6356,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "향부자(사초)",
+      "medicinal_part_ko": "뿌리줄기"
     },
     {
       "id": "drug_94_현호색",
@@ -6230,7 +6412,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "현호색·들현호색",
+      "medicinal_part_ko": "덩이줄기(괴경)"
     },
     {
       "id": "drug_95_아편",
@@ -6273,7 +6457,9 @@
         "np_morphine",
         "np_codeine",
         "np_thebaine"
-      ]
+      ],
+      "origin_plant_ko": "양귀비",
+      "medicinal_part_ko": "미숙 열매의 유액(건조)"
     },
     {
       "id": "drug_96_금은화",
@@ -6328,7 +6514,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "인동덩굴",
+      "medicinal_part_ko": "꽃봉오리"
     },
     {
       "id": "drug_97_신이",
@@ -6380,7 +6568,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "목련·백목련",
+      "medicinal_part_ko": "꽃봉오리"
     },
     {
       "id": "drug_98_오미자",
@@ -6460,7 +6650,9 @@
       },
       "np_compound_ids": [
         "np_schisandrin"
-      ]
+      ],
+      "origin_plant_ko": "오미자",
+      "medicinal_part_ko": "성숙한 열매"
     },
     {
       "id": "drug_99_후박",
@@ -6532,7 +6724,9 @@
         "np_beta_eudesmol",
         "np_magnolol",
         "np_honokiol"
-      ]
+      ],
+      "origin_plant_ko": "후박나무·일본목련",
+      "medicinal_part_ko": "줄기껍질(수피)"
     },
     {
       "id": "drug_100_정향",
@@ -6592,7 +6786,9 @@
       },
       "np_compound_ids": [
         "np_eugenol"
-      ]
+      ],
+      "origin_plant_ko": "정향나무",
+      "medicinal_part_ko": "꽃봉오리"
     },
     {
       "id": "drug_101_고목",
@@ -6621,7 +6817,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "소태나무",
+      "medicinal_part_ko": "목부(심재)"
     },
     {
       "id": "drug_102_목통",
@@ -6669,7 +6867,9 @@
       "np_compound_ids": [
         "np_oleanolic_acid",
         "np_hederagenin"
-      ]
+      ],
+      "origin_plant_ko": "으름덩굴",
+      "medicinal_part_ko": "덩굴성 줄기"
     },
     {
       "id": "drug_103_괄루인",
@@ -6770,7 +6970,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "하늘타리·노랑하늘타리",
+      "medicinal_part_ko": "종자(인) / 뿌리(근)"
     },
     {
       "id": "drug_104_빈랑자",
@@ -6811,7 +7013,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "빈랑나무",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_105_차전자",
@@ -6888,7 +7092,9 @@
       },
       "np_compound_ids": [
         "np_aucubin"
-      ]
+      ],
+      "origin_plant_ko": "질경이",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_106_토사자",
@@ -6926,7 +7132,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "갯실새삼·실새삼",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_107_견우자",
@@ -6965,7 +7173,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "나팔꽃·둥근잎나팔꽃",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_108_도인",
@@ -7016,7 +7226,9 @@
       },
       "np_compound_ids": [
         "np_amygdalin"
-      ]
+      ],
+      "origin_plant_ko": "복숭아나무",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_109_행인",
@@ -7071,7 +7283,9 @@
       "np_compound_ids": [
         "np_gentiobiose",
         "np_amygdalin"
-      ]
+      ],
+      "origin_plant_ko": "살구나무",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_110_욱리인",
@@ -7112,7 +7326,9 @@
       },
       "np_compound_ids": [
         "np_amygdalin"
-      ]
+      ],
+      "origin_plant_ko": "이스라지나무·산이스라지",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_111_산사",
@@ -7156,7 +7372,9 @@
       },
       "np_compound_ids": [
         "np_vitexin"
-      ]
+      ],
+      "origin_plant_ko": "산사나무·아광나무",
+      "medicinal_part_ko": "열매"
     },
     {
       "id": "drug_112_오매",
@@ -7192,7 +7410,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "매실나무",
+      "medicinal_part_ko": "미숙 열매(훈제)"
     },
     {
       "id": "drug_113_복분자",
@@ -7234,7 +7454,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "복분자딸기",
+      "medicinal_part_ko": "미숙 열매"
     },
     {
       "id": "drug_114_비파엽",
@@ -7261,7 +7483,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "비파나무",
+      "medicinal_part_ko": "잎"
     },
     {
       "id": "drug_115_영실",
@@ -7295,7 +7519,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "찔레나무",
+      "medicinal_part_ko": "열매"
     },
     {
       "id": "drug_116_용아초",
@@ -7332,7 +7558,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "짚신나물",
+      "medicinal_part_ko": "지상부"
     },
     {
       "id": "drug_117_산수유",
@@ -7396,7 +7624,9 @@
       "np_compound_ids": [
         "np_loganin",
         "np_secologanin"
-      ]
+      ],
+      "origin_plant_ko": "산수유나무",
+      "medicinal_part_ko": "열매(씨 제거한 과육)"
     },
     {
       "id": "drug_118_산초",
@@ -7442,7 +7672,9 @@
       },
       "np_compound_ids": [
         "np_d_citronellal"
-      ]
+      ],
+      "origin_plant_ko": "산초나무·초피나무",
+      "medicinal_part_ko": "열매껍질(과피)"
     },
     {
       "id": "drug_119_오수유",
@@ -7502,7 +7734,9 @@
       },
       "np_compound_ids": [
         "np_evodiamine"
-      ]
+      ],
+      "origin_plant_ko": "오수유나무",
+      "medicinal_part_ko": "미숙 열매"
     },
     {
       "id": "drug_120_지실",
@@ -7565,7 +7799,9 @@
       },
       "np_compound_ids": [
         "np_naringenin"
-      ]
+      ],
+      "origin_plant_ko": "탱자나무·광귤",
+      "medicinal_part_ko": "미숙 열매"
     },
     {
       "id": "drug_121_황백",
@@ -7670,7 +7906,9 @@
       "np_compound_ids": [
         "np_berberine",
         "np_palmatine"
-      ]
+      ],
+      "origin_plant_ko": "황벽나무",
+      "medicinal_part_ko": "줄기껍질(주피 제거)"
     },
     {
       "id": "drug_122_귤피",
@@ -7727,7 +7965,9 @@
       "np_compound_ids": [
         "np_aesculin",
         "np_hesperetin"
-      ]
+      ],
+      "origin_plant_ko": "귤나무(온주밀감)",
+      "medicinal_part_ko": "성숙한 열매껍질(과피)"
     },
     {
       "id": "drug_123_귤홍",
@@ -7754,7 +7994,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "귤나무(온주밀감)",
+      "medicinal_part_ko": "외과피(흰 내과피 제거)"
     },
     {
       "id": "drug_124_청피",
@@ -7788,7 +8030,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "귤나무(온주밀감)",
+      "medicinal_part_ko": "미숙 열매껍질"
     },
     {
       "id": "drug_125_백선피",
@@ -7822,7 +8066,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "백선",
+      "medicinal_part_ko": "뿌리껍질(근피)"
     },
     {
       "id": "drug_126_연교",
@@ -7889,7 +8135,9 @@
       },
       "np_compound_ids": [
         "np_pinoresinol"
-      ]
+      ],
+      "origin_plant_ko": "의성개나리·연교",
+      "medicinal_part_ko": "열매"
     },
     {
       "id": "drug_127_진피",
@@ -7910,8 +8158,8 @@
       },
       "origin_plants": [
         {
-          "plant_name": "귤",
-          "detail": "운향과 Rutaceae 청피(미숙과피) Citri Unshius Pericarpium Immaturus 진피(성숙과피) Citri Unshius Pericarpium"
+          "plant_name": "물푸레나무",
+          "detail": "물푸레나무과 Oleaceae 진피(수피) Fraxini Cortex"
         }
       ],
       "chemical_ids": [],
@@ -7933,7 +8181,9 @@
       "np_compound_ids": [
         "np_aesculin",
         "np_hesperetin"
-      ]
+      ],
+      "origin_plant_ko": "물푸레나무·들메나무",
+      "medicinal_part_ko": "줄기껍질(수피)"
     },
     {
       "id": "drug_128_치자",
@@ -8000,7 +8250,9 @@
       },
       "np_compound_ids": [
         "np_geniposide"
-      ]
+      ],
+      "origin_plant_ko": "치자나무",
+      "medicinal_part_ko": "열매"
     },
     {
       "id": "drug_129_토근",
@@ -8060,7 +8312,9 @@
       },
       "np_compound_ids": [
         "np_emetine"
-      ]
+      ],
+      "origin_plant_ko": "토근(Cephaelis ipecacuanha)",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_130_아선약",
@@ -8098,7 +8352,9 @@
       },
       "np_compound_ids": [
         "np_catechin"
-      ]
+      ],
+      "origin_plant_ko": "아선약(Uncaria gambir)",
+      "medicinal_part_ko": "잎·어린가지 수제 엑스"
     },
     {
       "id": "drug_131_키나",
@@ -8134,7 +8390,9 @@
       "np_compound_ids": [
         "np_quinine",
         "np_quinidine"
-      ]
+      ],
+      "origin_plant_ko": "키나나무(Cinchona)",
+      "medicinal_part_ko": "줄기껍질(수피)"
     },
     {
       "id": "drug_132_대마",
@@ -8203,7 +8461,9 @@
         "np_humulene",
         "np_humulone",
         "np_cannabidiol_cbd"
-      ]
+      ],
+      "origin_plant_ko": "삼(대마)",
+      "medicinal_part_ko": "지상부·종자(화마인)"
     },
     {
       "id": "drug_133_마황",
@@ -8269,7 +8529,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "초마황·중마황·목적마황",
+      "medicinal_part_ko": "초질경(지상부)"
     },
     {
       "id": "drug_134_마황근",
@@ -8298,7 +8560,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "초마황·중마황",
+      "medicinal_part_ko": "뿌리 및 뿌리줄기"
     },
     {
       "id": "drug_135_빈카",
@@ -8339,7 +8603,9 @@
       "np_compound_ids": [
         "np_vinblastine",
         "np_vincristine"
-      ]
+      ],
+      "origin_plant_ko": "일일초(Catharanthus roseus)",
+      "medicinal_part_ko": "잎·전초"
     },
     {
       "id": "drug_136_음양곽",
@@ -8400,7 +8666,9 @@
       },
       "np_compound_ids": [
         "np_icariin"
-      ]
+      ],
+      "origin_plant_ko": "삼지구엽초",
+      "medicinal_part_ko": "지상부"
     },
     {
       "id": "drug_137_현초",
@@ -8470,7 +8738,9 @@
       "np_compound_ids": [
         "np_geraniin",
         "np_corilagin"
-      ]
+      ],
+      "origin_plant_ko": "이질풀(쥐손이풀)",
+      "medicinal_part_ko": "지상부"
     },
     {
       "id": "drug_138_은행",
@@ -8545,7 +8815,9 @@
       },
       "np_compound_ids": [
         "np_ginkgolide_b"
-      ]
+      ],
+      "origin_plant_ko": "은행나무",
+      "medicinal_part_ko": "종자(백과)·잎(은행엽)"
     },
     {
       "id": "drug_139_코카",
@@ -8579,7 +8851,9 @@
       },
       "np_compound_ids": [
         "np_hygrine"
-      ]
+      ],
+      "origin_plant_ko": "코카나무",
+      "medicinal_part_ko": "잎"
     },
     {
       "id": "drug_140_계피",
@@ -8654,7 +8928,9 @@
         "np_cinnamic_acid",
         "np_cinnamaldehyde",
         "np_coumarin"
-      ]
+      ],
+      "origin_plant_ko": "육계나무",
+      "medicinal_part_ko": "줄기껍질(수피)"
     },
     {
       "id": "drug_141_계지",
@@ -8684,7 +8960,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "육계나무",
+      "medicinal_part_ko": "어린 가지"
     },
     {
       "id": "drug_142_오약",
@@ -8741,7 +9019,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "오약나무",
+      "medicinal_part_ko": "덩이뿌리(괴근)"
     },
     {
       "id": "drug_143_두충",
@@ -8799,7 +9079,9 @@
       "np_compound_ids": [
         "np_pinoresinol",
         "np_aesculin"
-      ]
+      ],
+      "origin_plant_ko": "두충나무",
+      "medicinal_part_ko": "줄기껍질(수피)"
     },
     {
       "id": "drug_144_상백피",
@@ -8842,7 +9124,9 @@
           "q_natprod_422"
         ]
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "뽕나무",
+      "medicinal_part_ko": "뿌리껍질(근피, 주피 제거)"
     },
     {
       "id": "drug_145_상지",
@@ -8874,7 +9158,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "뽕나무",
+      "medicinal_part_ko": "어린 가지"
     },
     {
       "id": "drug_146_상엽",
@@ -8906,7 +9192,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "뽕나무",
+      "medicinal_part_ko": "잎"
     },
     {
       "id": "drug_147_상심자",
@@ -8940,7 +9228,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "뽕나무",
+      "medicinal_part_ko": "열매(오디)"
     },
     {
       "id": "drug_148_주목",
@@ -8986,7 +9276,9 @@
       },
       "np_compound_ids": [
         "np_paclitaxel_taxol"
-      ]
+      ],
+      "origin_plant_ko": "주목·비자나무",
+      "medicinal_part_ko": "줄기껍질·잎 / 종자"
     },
     {
       "id": "drug_149_카스카라사가라다",
@@ -9013,7 +9305,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "카스카라나무(Rhamnus purshiana)",
+      "medicinal_part_ko": "줄기껍질(수피)"
     },
     {
       "id": "drug_150_산조인",
@@ -9051,7 +9345,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "묏대추나무",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_151_참기름",
@@ -9083,7 +9379,9 @@
       },
       "np_compound_ids": [
         "np_sesamin"
-      ]
+      ],
+      "origin_plant_ko": "참깨",
+      "medicinal_part_ko": "종자에서 짠 지방유"
     },
     {
       "id": "drug_152_면실유",
@@ -9117,7 +9415,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "목화",
+      "medicinal_part_ko": "종자에서 짠 지방유"
     },
     {
       "id": "drug_153_오배자",
@@ -9179,7 +9479,9 @@
       },
       "np_compound_ids": [
         "np_gallic_acid"
-      ]
+      ],
+      "origin_plant_ko": "붉나무(오배자진딧물 벌레집)",
+      "medicinal_part_ko": "충영(벌레집)"
     },
     {
       "id": "drug_154_큐라레",
@@ -9212,7 +9514,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "방기과·마전자과 식물",
+      "medicinal_part_ko": "줄기껍질 추출 엑스"
     },
     {
       "id": "drug_155_맥각",
@@ -9262,7 +9566,9 @@
       "np_compound_ids": [
         "np_ergotamine",
         "np_ergometrine"
-      ]
+      ],
+      "origin_plant_ko": "맥각균(호밀 기생)",
+      "medicinal_part_ko": "균핵"
     },
     {
       "id": "drug_156_복령",
@@ -9332,7 +9638,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "복령균(소나무 뿌리 기생)",
+      "medicinal_part_ko": "균핵(외피 제거)"
     },
     {
       "id": "drug_157_저령",
@@ -9380,7 +9688,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "저령균",
+      "medicinal_part_ko": "균핵"
     },
     {
       "id": "drug_158_녹용",
@@ -9414,7 +9724,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "매화록·마록(사슴)",
+      "medicinal_part_ko": "수사슴의 각질화되지 않은 뿔"
     },
     {
       "id": "drug_159_섬수",
@@ -9519,7 +9831,9 @@
       },
       "np_compound_ids": [
         "np_bufalin"
-      ]
+      ],
+      "origin_plant_ko": "두꺼비",
+      "medicinal_part_ko": "귀샘·피부샘 분비 독액"
     },
     {
       "id": "drug_160_우황",
@@ -9593,7 +9907,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "소",
+      "medicinal_part_ko": "담낭·담관의 결석"
     },
     {
       "id": "drug_161_웅담",
@@ -9623,7 +9939,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "곰(반달가슴곰 등)",
+      "medicinal_part_ko": "담낭(쓸개) 건조품"
     },
     {
       "id": "drug_162_백자인",
@@ -9660,7 +9978,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "측백나무",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_163_측백엽",
@@ -9693,7 +10013,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "측백나무",
+      "medicinal_part_ko": "잎 및 어린 가지"
     },
     {
       "id": "drug_164_사간",
@@ -9729,7 +10051,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "범부채",
+      "medicinal_part_ko": "뿌리줄기"
     },
     {
       "id": "drug_165_의이인",
@@ -9781,7 +10105,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "율무",
+      "medicinal_part_ko": "종자(종피 제거)"
     },
     {
       "id": "drug_166_삼백초",
@@ -9799,12 +10125,7 @@
         "botany": "",
         "pharmacognosy": ""
       },
-      "origin_plants": [
-        {
-          "plant_name": "약모밀 어성초 또는 십약(지상부)\nHouttuyniae Herba",
-          "detail": "삼백초과 Saururaceae 삼백초 Saurusus Herba"
-        }
-      ],
+      "origin_plants": [],
       "chemical_ids": [],
       "spec_id_tests": [],
       "spec_details": [],
@@ -9818,7 +10139,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "삼백초",
+      "medicinal_part_ko": "지상부·뿌리줄기"
     },
     {
       "id": "drug_167_질려자",
@@ -9854,7 +10177,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "남가새",
+      "medicinal_part_ko": "열매"
     },
     {
       "id": "drug_168_귀전우",
@@ -9891,7 +10216,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "화살나무",
+      "medicinal_part_ko": "날개 달린 가지"
     },
     {
       "id": "drug_169_해금사",
@@ -9928,7 +10255,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "실고사리",
+      "medicinal_part_ko": "포자"
     },
     {
       "id": "drug_170_토복령",
@@ -9966,7 +10295,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "청미래덩굴(명감나무)",
+      "medicinal_part_ko": "뿌리줄기"
     },
     {
       "id": "drug_171_아출",
@@ -10007,7 +10338,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "온울금·봉아출",
+      "medicinal_part_ko": "뿌리줄기"
     },
     {
       "id": "drug_172_화마인",
@@ -10043,7 +10376,9 @@
           "q_natprod_504"
         ]
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "삼(대마)",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_173_검인",
@@ -10075,7 +10410,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "가시연꽃",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_174_연자육",
@@ -10139,7 +10476,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "연꽃",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_175_일당귀",
@@ -10176,7 +10515,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "일본당귀",
+      "medicinal_part_ko": "뿌리"
     },
     {
       "id": "drug_176_우방자",
@@ -10218,7 +10559,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "우엉",
+      "medicinal_part_ko": "열매"
     },
     {
       "id": "drug_177_교이",
@@ -10293,7 +10636,9 @@
           "q_natprod_97"
         ]
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "보리·쌀 등(엿기름 당화)",
+      "medicinal_part_ko": "맥아당(조청·물엿)"
     },
     {
       "id": "drug_178_구척",
@@ -10342,7 +10687,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "금모구척(고사리류)",
+      "medicinal_part_ko": "뿌리줄기"
     },
     {
       "id": "drug_179_녹용절편",
@@ -10374,7 +10721,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "매화록·마록(사슴)",
+      "medicinal_part_ko": "뿔(절편)"
     },
     {
       "id": "drug_180_맥아",
@@ -10424,7 +10773,9 @@
       "np_compound_ids": [
         "np_maltose",
         "np_hordenine"
-      ]
+      ],
+      "origin_plant_ko": "보리",
+      "medicinal_part_ko": "발아시킨 열매(엿기름)"
     },
     {
       "id": "drug_181_백강잠",
@@ -10456,7 +10807,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "누에(백강균 감염)",
+      "medicinal_part_ko": "유충 건조체"
     },
     {
       "id": "drug_182_석류피",
@@ -10517,7 +10870,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "석류나무",
+      "medicinal_part_ko": "열매껍질(과피)·뿌리껍질"
     },
     {
       "id": "drug_183_어성초",
@@ -10551,7 +10906,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "약모밀",
+      "medicinal_part_ko": "지상부"
     },
     {
       "id": "drug_184_용안육",
@@ -10585,7 +10942,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "용안나무",
+      "medicinal_part_ko": "가종피(과육)"
     },
     {
       "id": "drug_185_흑사당",
@@ -10617,7 +10976,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "사탕수수",
+      "medicinal_part_ko": "정제 전 흑설탕"
     },
     {
       "id": "drug_186_호장근",
@@ -10656,7 +11017,9 @@
         "np_emodin",
         "np_aloe_emodin",
         "np_resveratrol"
-      ]
+      ],
+      "origin_plant_ko": "호장근",
+      "medicinal_part_ko": "뿌리 및 뿌리줄기"
     },
     {
       "id": "drug_187_영란",
@@ -10687,7 +11050,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "은방울꽃",
+      "medicinal_part_ko": "전초·뿌리"
     },
     {
       "id": "drug_188_가시오가피",
@@ -10719,7 +11084,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "가시오갈피",
+      "medicinal_part_ko": "뿌리·줄기껍질"
     },
     {
       "id": "drug_189_우바우르시",
@@ -10750,7 +11117,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "월귤나무(Arctostaphylos uva-ursi)",
+      "medicinal_part_ko": "잎"
     },
     {
       "id": "drug_190_버드나무",
@@ -10779,7 +11148,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "버드나무(Salix)",
+      "medicinal_part_ko": "줄기껍질(수피)"
     },
     {
       "id": "drug_191_겨자",
@@ -10812,7 +11183,9 @@
       },
       "np_compound_ids": [
         "np_sinigrin"
-      ]
+      ],
+      "origin_plant_ko": "갓·겨자",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_192_감자_싹",
@@ -10849,7 +11222,9 @@
       },
       "np_compound_ids": [
         "np_solanine"
-      ]
+      ],
+      "origin_plant_ko": "감자",
+      "medicinal_part_ko": "싹(덩이줄기)"
     },
     {
       "id": "drug_193_가지과_생약",
@@ -10890,7 +11265,9 @@
       },
       "np_compound_ids": [
         "np_solanine"
-      ]
+      ],
+      "origin_plant_ko": "가지과 식물",
+      "medicinal_part_ko": "잎·뿌리"
     },
     {
       "id": "drug_194_녹나무",
@@ -10935,7 +11312,9 @@
         "np_l_linalool",
         "np_camphor",
         "np_safrole"
-      ]
+      ],
+      "origin_plant_ko": "녹나무",
+      "medicinal_part_ko": "줄기·가지 정유(장뇌)"
     },
     {
       "id": "drug_195_시나화",
@@ -10973,7 +11352,9 @@
       },
       "np_compound_ids": [
         "np_alpha_santonin"
-      ]
+      ],
+      "origin_plant_ko": "시나쑥(Artemisia cina)",
+      "medicinal_part_ko": "미개화 두상화서"
     },
     {
       "id": "drug_196_밀크씨슬_carduus_marianus",
@@ -11004,7 +11385,9 @@
       },
       "np_compound_ids": [
         "np_silybin_silymarin"
-      ]
+      ],
+      "origin_plant_ko": "흰무늬엉겅퀴(밀크씨슬)",
+      "medicinal_part_ko": "종자(열매)"
     },
     {
       "id": "drug_197_cirsii_tinctura",
@@ -11035,7 +11418,9 @@
       },
       "np_compound_ids": [
         "np_silybin_silymarin"
-      ]
+      ],
+      "origin_plant_ko": "Cirsii Tinctura)",
+      "medicinal_part_ko": ""
     },
     {
       "id": "drug_198_몰식자",
@@ -11079,7 +11464,9 @@
       },
       "np_compound_ids": [
         "np_gallic_acid"
-      ]
+      ],
+      "origin_plant_ko": "몰식자나무(벌레집)",
+      "medicinal_part_ko": "충영(벌레집)"
     },
     {
       "id": "drug_199_차엽",
@@ -11111,7 +11498,9 @@
       "np_compound_ids": [
         "np_catechin",
         "np_epigallocatechin_gallate_egcg"
-      ]
+      ],
+      "origin_plant_ko": "차나무",
+      "medicinal_part_ko": "잎"
     },
     {
       "id": "drug_200_개자",
@@ -11151,7 +11540,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "갓·백겨자",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_201_주사",
@@ -11191,7 +11582,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "광물(진사, HgS)",
+      "medicinal_part_ko": "천연 황화수은 광석"
     },
     {
       "id": "drug_202_석고",
@@ -11243,7 +11636,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "광물(CaSO₄·2H₂O)",
+      "medicinal_part_ko": "천연 함수황산칼슘 광석"
     },
     {
       "id": "drug_203_반묘",
@@ -11315,7 +11710,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "가뢰(곤충)",
+      "medicinal_part_ko": "충체 건조품"
     },
     {
       "id": "drug_204_흑사탕",
@@ -11361,7 +11758,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "사탕수수",
+      "medicinal_part_ko": "정제 전 흑설탕"
     },
     {
       "id": "drug_205_로얄젤리",
@@ -11401,7 +11800,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "꿀벌",
+      "medicinal_part_ko": "일벌 인두선 분비물"
     },
     {
       "id": "drug_206_사향",
@@ -11467,7 +11868,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "사향노루",
+      "medicinal_part_ko": "수컷 향낭 분비물"
     },
     {
       "id": "drug_207_용뇌",
@@ -11527,7 +11930,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "용뇌향나무",
+      "medicinal_part_ko": "수지·정유 결정(보르네올)"
     },
     {
       "id": "drug_208_백편두",
@@ -11569,7 +11974,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "까치콩(편두)",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_209_영지",
@@ -11617,7 +12024,9 @@
         ],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "영지버섯",
+      "medicinal_part_ko": "자실체"
     },
     {
       "id": "drug_210_스코폴리아근_지골피",
@@ -11657,7 +12066,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "스코폴리아근 지골피",
+      "medicinal_part_ko": ""
     },
     {
       "id": "drug_211_육두구",
@@ -11708,7 +12119,9 @@
       "np_compound_ids": [
         "np_eugenol",
         "np_myristicin"
-      ]
+      ],
+      "origin_plant_ko": "육두구나무",
+      "medicinal_part_ko": "종자"
     },
     {
       "id": "drug_212_백굴채",
@@ -11756,7 +12169,9 @@
       },
       "np_compound_ids": [
         "np_chelidonine"
-      ]
+      ],
+      "origin_plant_ko": "애기똥풀",
+      "medicinal_part_ko": "지상부"
     },
     {
       "id": "drug_213_용골",
@@ -11832,7 +12247,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "고대 포유동물 화석",
+      "medicinal_part_ko": "뼈 화석"
     },
     {
       "id": "drug_214_모려",
@@ -11881,7 +12298,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "굴(참굴)",
+      "medicinal_part_ko": "껍데기(패각)"
     },
     {
       "id": "drug_215_우담",
@@ -11915,7 +12334,9 @@
         "botany": [],
         "natprod": []
       },
-      "np_compound_ids": []
+      "np_compound_ids": [],
+      "origin_plant_ko": "소",
+      "medicinal_part_ko": "담즙"
     }
   ],
   "chemicals": [

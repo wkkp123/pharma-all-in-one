@@ -518,6 +518,28 @@ html, body {
 .detail-latin { font-size: 12.5px; color: var(--text-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .alias-inline { font-size: 12px; color: var(--text-soft); }
 
+.botany-origin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--green-bg);
+  border: 1px solid var(--green-border);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.botany-part-sep {
+  opacity: 0.5;
+}
+
+.botany-part-text {
+  color: #065f46;
+  font-weight: 700;
+}
+
 /* Per-Card Check 1·2·3 Buttons */
 .card-check-group {
   display: inline-flex;
