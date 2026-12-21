@@ -3,51 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>약학 4과목 + 천연물 구조식 올인원 통합 허브</title>
+  <title>약학 4과목 올인원 통합 노트</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Top Header & Horizontal Menu Bar -->
+    <!-- Clean 4-Tab Top Header -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-logo">🌿</div>
         <div>
-          <h1>약학 4과목 올인원 허브</h1>
+          <h1>약학 4과목 통합 노트</h1>
           <p class="brand-sub">식물 · 생약 · 생규 · 천연물 구조식</p>
         </div>
       </div>
 
       <nav class="top-nav" id="nav-menu">
         <button class="nav-item active" data-view="drugs">
-          <span class="nav-icon">📚</span>
-          <span class="nav-text">과 · 생약 도감</span>
+          <span>📚 과 · 생약 통합</span>
           <span class="nav-badge" id="badge-drugs">-</span>
         </button>
         <button class="nav-item" data-view="chemicals">
-          <span class="nav-icon">⚗️</span>
-          <span class="nav-text">성분 · 구조식</span>
+          <span>⚗️ 성분 · 구조식</span>
           <span class="nav-badge" id="badge-chems">-</span>
         </button>
         <button class="nav-item" data-view="np-quiz">
-          <span class="nav-icon">🧪</span>
-          <span class="nav-text">천연물 퀴즈 · PDF</span>
-          <span class="nav-badge" id="badge-np">267</span>
+          <span>🧪 구조식 퀴즈 · PDF</span>
         </button>
-        <button class="nav-item" data-view="family-only">
-          <span class="nav-icon">🏷️</span>
-          <span class="nav-text">과명만 암기</span>
-          <span class="nav-badge" id="badge-fam-only">-</span>
-        </button>
-        <button class="nav-item" data-view="spec-general">
-          <span class="nav-icon">🧫</span>
-          <span class="nav-text">생규 일반</span>
-          <span class="nav-badge" id="badge-spec-gen">-</span>
-        </button>
-        <button class="nav-item" data-view="standalone-qbank">
-          <span class="nav-icon">📝</span>
-          <span class="nav-text">독립 문제은행</span>
-          <span class="nav-badge" id="badge-unlinked-q">-</span>
+        <button class="nav-item" data-view="standalone">
+          <span>🗂️ 독립 암기 · 이론</span>
         </button>
       </nav>
 
@@ -56,7 +40,7 @@
         <input
           type="text"
           id="global-search"
-          placeholder="생약명, 과명, 화학성분, 기원식물, 암기법 검색..."
+          placeholder="생약, 과명, 성분, 구조식, 암기법 검색..."
           autocomplete="off"
         />
         <button id="clear-search" class="clear-btn hidden" title="지우기">✕</button>
@@ -64,22 +48,42 @@
       </div>
     </header>
 
-    <!-- Sub-toolbar: Study Toggles & Live Stats -->
+    <!-- Calm Sub-toolbar: Check 1·2·3 + Highlighter + Study Toggles + Backup -->
     <div class="subtoolbar">
-      <div class="subtoolbar-left">
+      <div class="subtoolbar-group">
+        <span class="toolbar-label">체크 필터</span>
+        <button class="chk-filter-btn active" data-chk-filter="all">전체</button>
+        <button class="chk-filter-btn" data-chk-filter="1">
+          <span class="chk-dot dot-1">1</span> 중요 <span class="chk-cnt" id="cnt-chk-1">0</span>
+        </button>
+        <button class="chk-filter-btn" data-chk-filter="2">
+          <span class="chk-dot dot-2">2</span> 헷갈림 <span class="chk-cnt" id="cnt-chk-2">0</span>
+        </button>
+        <button class="chk-filter-btn" data-chk-filter="3">
+          <span class="chk-dot dot-3">3</span> 직전암기 <span class="chk-cnt" id="cnt-chk-3">0</span>
+        </button>
+        <button class="chk-filter-btn" data-chk-filter="hl" id="btn-hl-filter">
+          🖍️ 형광펜만 <span class="chk-cnt" id="cnt-hl">0</span>
+        </button>
+      </div>
+
+      <div class="subtoolbar-group">
         <label class="toggle-chip">
           <input type="checkbox" id="toggle-hide-mnemonics" />
-          <span>🙈 메인 암기법 가리기</span>
+          <span>🙈 암기법 가리기</span>
         </label>
         <label class="toggle-chip">
           <input type="checkbox" id="toggle-hide-answers" checked />
-          <span>🙈 문제 정답·해설 접어두기</span>
+          <span>🙈 정답 접기</span>
         </label>
+        <span class="toolbar-sep"></span>
+        <button class="mini-action-btn" id="btn-export-user" title="체크·형광펜 JSON 백업">💾 백업</button>
+        <button class="mini-action-btn" id="btn-import-user" title="JSON 백업 불러오기">📂 복원</button>
+        <input type="file" id="input-import-user" accept=".json" class="hidden" />
       </div>
-      <div class="topbar-stats" id="topbar-stats">로딩 중...</div>
     </div>
 
-    <!-- Main Workspace Body (View + Right Quick-Peek Cross-Link Drawer) -->
+    <!-- Main Workspace Body (View + Right Quick-Peek Drawer) -->
     <div class="workspace-body">
       <main id="view-container" class="view-container">
         <div class="loading-state">데이터를 불러오는 중입니다...</div>
@@ -93,7 +97,7 @@
             <div class="qp-sub" id="qp-sub"></div>
           </div>
           <div class="qp-header-actions">
-            <button class="qp-jump-btn" id="qp-jump-btn" title="해당 메뉴에서 전체 보기">전체 보기 ↗</button>
+            <button class="qp-jump-btn" id="qp-jump-btn" title="해당 탭에서 전체 보기">전체 보기 ↗</button>
             <button class="qp-close-btn" id="qp-close-btn" title="닫기 (ESC)">✕</button>
           </div>
         </div>
@@ -102,14 +106,26 @@
     </div>
   </div>
 
+  <!-- Floating Text Highlighter Toolbar -->
+  <div id="hl-toolbar" class="hl-toolbar hidden" role="toolbar" aria-label="형광펜 도구">
+    <button class="hl-btn hl-yellow" data-hl-color="yellow">노랑</button>
+    <button class="hl-btn hl-green" data-hl-color="green">초록</button>
+    <button class="hl-btn hl-pink" data-hl-color="pink">분홍</button>
+    <span class="hl-sep"></span>
+    <button class="hl-btn hl-erase" id="btn-hl-erase">지우기</button>
+  </div>
+
   <!-- Image Lightbox Modal -->
   <div id="image-modal" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-content">
       <button id="modal-close" class="modal-close">✕</button>
-      <img id="modal-img" src="" alt="문제 이미지" />
+      <img id="modal-img" src="" alt="확대 이미지" />
     </div>
   </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
 
   <script type="module" src="./app.js"></script>
 </body>

@@ -1,4 +1,6 @@
-// 4과목 통합 학습 허브 (약용식물학 · 생약학 · 생약규격학 · 천연물화학)
+// 약학 4과목 + 천연물 구조식 올인원 통합 노트
+
+const STORAGE_KEY = "pharma_all_in_one_user_v1";
 
 const state = {
   data: null,
@@ -6,19 +8,25 @@ const state = {
   familiesById: {},
   chemsById: {},
   npById: {},
-  currentView: "drugs",
+
+  currentView: "drugs", // drugs | chemicals | np-quiz | standalone
+  standaloneSubtab: "family-only", // family-only | spec-general | qbank
   selectedFamilyId: null,
   selectedChemId: null,
   selectedNpId: null,
   chemHubMode: "core", // core (59) | np (267)
-  npFilterCat: "all",
+
   drugFilter: "main", // main | all | extra
+  chkFilter: "all", // all | 1 | 2 | 3 | hl
   drugSearch: "",
   chemFilterGroup: "all",
+  npFilterCat: "all",
   chemSearch: "",
-  // Per-card collapsible question bank state (all collapsed by default!)
+
   openQuestionPanels: new Set(),
-  questionTabByPanel: {}, // panelKey -> 'all' | 'pharmacognosy' | 'botany' | 'natprod'
+  questionTabByPanel: {},
+  expandedSpecCards: new Set(),
+
   famOnlyFilter: "all",
   famOnlySearch: "",
   famOnlyMask: false,
@@ -26,9 +34,43 @@ const state = {
   specGenMask: false,
   qbankTab: "natprod",
   qbankSearch: "",
+
   hideMnemonics: false,
   hideAnswers: true,
+
+  user: loadUserState(),
 };
+
+let pendingSelection = null; // { cardId, text }
+
+function loadUserState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        checks: parsed.checks || {},
+        highlights: parsed.highlights || {},
+      };
+    }
+  } catch (_) {}
+  return { checks: {}, highlights: {} };
+}
+
+function saveUserState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.user));
+  } catch (_) {}
+  updateUserCounts();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.add("hidden"), 2200);
+}
 
 function esc(str) {
   return String(str ?? "")
@@ -36,6 +78,78 @@ function esc(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+/* Apply saved highlights for a given cardId onto already-escaped plain text */
+function renderTextWithHL(cardId, rawText) {
+  let html = esc(rawText);
+  const list = state.user.highlights[cardId];
+  if (!list || !list.length || !html) return html;
+
+  // Sort longer phrases first to avoid partial overlap
+  const sorted = [...list].sort((a, b) => b.text.length - a.text.length);
+  for (const item of sorted) {
+    const target = esc(item.text);
+    if (!target || target.length < 1) continue;
+    const cls = item.color === "green" ? "hl-green" : item.color === "pink" ? "hl-pink" : "hl-yellow";
+    // Replace only outside existing <mark> tags
+    html = html.replace(/(<mark[^>]*>[\s\S]*?<\/mark>)|([^<]+)/g, (m, markTag, plain) => {
+      if (markTag) return markTag;
+      if (!plain || !plain.includes(target)) return plain;
+      return plain.split(target).join(`<mark class="user-hl ${cls}">${target}</mark>`);
+    });
+  }
+  return html;
+}
+
+function updateUserCounts() {
+  let c1 = 0, c2 = 0, c3 = 0;
+  for (const arr of Object.values(state.user.checks)) {
+    if (arr.includes(1)) c1++;
+    if (arr.includes(2)) c2++;
+    if (arr.includes(3)) c3++;
+  }
+  const hlCount = Object.values(state.user.highlights).filter((arr) => arr && arr.length > 0).length;
+  const e1 = document.getElementById("cnt-chk-1");
+  const e2 = document.getElementById("cnt-chk-2");
+  const e3 = document.getElementById("cnt-chk-3");
+  const ehl = document.getElementById("cnt-hl");
+  if (e1) e1.textContent = c1;
+  if (e2) e2.textContent = c2;
+  if (e3) e3.textContent = c3;
+  if (ehl) ehl.textContent = hlCount;
+}
+
+/* Deduplicate chemical_ids + np_compound_ids for a drug so no duplicate chips appear */
+function getUnifiedDrugComponents(drug) {
+  const items = [];
+  const coveredNpIds = new Set();
+
+  for (const cid of drug.chemical_ids || []) {
+    const c = state.chemsById[cid];
+    if (!c) continue;
+    const npIds = c.np_compound_ids || [];
+    for (const nid of npIds) coveredNpIds.add(nid);
+    items.push({
+      kind: "chem",
+      id: c.id,
+      label: c.name,
+      hasStructure: Boolean((c.structure_images && c.structure_images.length) || npIds.length),
+    });
+  }
+
+  for (const nid of drug.np_compound_ids || []) {
+    if (coveredNpIds.has(nid)) continue;
+    const np = state.npById[nid];
+    if (!np) continue;
+    items.push({
+      kind: "np",
+      id: np.id,
+      label: np.name_ko ? `${np.name} (${np.name_ko})` : np.name,
+      hasStructure: Boolean(np.structure_image),
+    });
+  }
+  return items;
 }
 
 async function init() {
@@ -48,56 +162,79 @@ async function init() {
   for (const c of data.chemicals) state.chemsById[c.id] = c;
   for (const np of data.np_compounds || []) state.npById[np.id] = np;
 
-  if (data.families.length > 0) {
-    state.selectedFamilyId = data.families[0].id;
-  }
-  if (data.chemicals.length > 0) {
-    state.selectedChemId = data.chemicals[0].id;
-  }
-  if (data.np_compounds && data.np_compounds.length > 0) {
-    state.selectedNpId = data.np_compounds[0].id;
-  }
+  if (data.families.length > 0) state.selectedFamilyId = data.families[0].id;
+  if (data.chemicals.length > 0) state.selectedChemId = data.chemicals[0].id;
+  if (data.np_compounds && data.np_compounds.length > 0) state.selectedNpId = data.np_compounds[0].id;
 
-  // Top nav badges & stats
   const s = data.stats;
   document.getElementById("badge-drugs").textContent = s.total_drugs;
   document.getElementById("badge-chems").textContent = `${s.total_chemicals}+${s.total_np_compounds || 0}`;
-  document.getElementById("badge-np").textContent = s.total_np_compounds || 267;
-  document.getElementById("badge-fam-only").textContent = s.family_only_count;
-  document.getElementById("badge-spec-gen").textContent = s.spec_general_count;
-  const totalUnlinked =
-    (s.unlinked_questions.pharmacognosy || 0) +
-    (s.unlinked_questions.botany || 0) +
-    (s.unlinked_questions.natprod || 0);
-  document.getElementById("badge-unlinked-q").textContent = totalUnlinked;
 
-  document.getElementById("topbar-stats").textContent =
-    `과 ${s.main_families}개 · 생약 ${s.total_drugs}종 · 구조식 ${s.total_np_compounds || 0}종 (${s.drugs_with_structures || 0}생약 연결) · 기출 ${s.total_questions}문항`;
-
+  updateUserCounts();
   bindGlobalControls();
   render();
 }
 
 function bindGlobalControls() {
+  // Top 4-tab nav
   document.querySelectorAll(".nav-item").forEach((btn) => {
+    btn.addEventListener("click", () => switchView(btn.dataset.view));
+  });
+
+  // Check & Highlighter filters
+  document.querySelectorAll("[data-chk-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.currentView = btn.dataset.view;
-      render();
+      state.chkFilter = btn.dataset.chkFilter;
+      document.querySelectorAll("[data-chk-filter]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.chkFilter === state.chkFilter)
+      );
+      if (state.currentView !== "drugs") {
+        switchView("drugs");
+      } else {
+        render();
+      }
     });
   });
 
-  const hideMn = document.getElementById("toggle-hide-mnemonics");
-  hideMn.addEventListener("change", () => {
-    state.hideMnemonics = hideMn.checked;
+  // Study toggles
+  document.getElementById("toggle-hide-mnemonics").addEventListener("change", (e) => {
+    state.hideMnemonics = e.target.checked;
     render();
   });
 
-  const hideAns = document.getElementById("toggle-hide-answers");
-  hideAns.addEventListener("change", () => {
-    state.hideAnswers = hideAns.checked;
+  document.getElementById("toggle-hide-answers").addEventListener("change", (e) => {
+    state.hideAnswers = e.target.checked;
     render();
+  });
+
+  // Backup & Restore JSON
+  document.getElementById("btn-export-user").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state.user, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `pharma-note-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    showToast("체크·형광펜 데이터를 백업했습니다.");
+  });
+
+  const importInput = document.getElementById("input-import-user");
+  document.getElementById("btn-import-user").addEventListener("click", () => importInput.click());
+  importInput.addEventListener("change", async () => {
+    const file = importInput.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      state.user = {
+        checks: parsed.checks || {},
+        highlights: parsed.highlights || {},
+      };
+      saveUserState();
+      render();
+      showToast("백업 파일을 복원했습니다!");
+    } catch {
+      showToast("올바른 JSON 백업 파일이 아닙니다.");
+    }
+    importInput.value = "";
   });
 
   // Global search
@@ -122,29 +259,108 @@ function bindGlobalControls() {
   });
 
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".search-box")) {
-      dropdown.classList.add("hidden");
-    }
+    if (!e.target.closest(".search-box")) dropdown.classList.add("hidden");
+    if (!e.target.closest("#hl-toolbar")) hideHighlightToolbar();
   });
 
-  // Image modal & Quick-Peek close
+  // Floating highlighter toolbar
+  document.addEventListener("mouseup", handleTextSelectionForHighlighter);
+  document.querySelectorAll("[data-hl-color]").forEach((btn) => {
+    btn.addEventListener("mousedown", (e) => e.preventDefault());
+    btn.addEventListener("click", () => applyHighlight(btn.dataset.hlColor));
+  });
+  const eraseBtn = document.getElementById("btn-hl-erase");
+  eraseBtn.addEventListener("mousedown", (e) => e.preventDefault());
+  eraseBtn.addEventListener("click", eraseHighlight);
+
+  // Modal & Quick-Peek close
   const modal = document.getElementById("image-modal");
   document.getElementById("modal-close").addEventListener("click", () => modal.classList.add("hidden"));
   modal.querySelector(".modal-backdrop").addEventListener("click", () => modal.classList.add("hidden"));
-
   document.getElementById("qp-close-btn").addEventListener("click", closeQuickPeek);
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeQuickPeek();
       modal.classList.add("hidden");
+      hideHighlightToolbar();
     }
   });
 }
 
+/* ===========================
+   TEXT HIGHLIGHTER ENGINE
+   =========================== */
+function handleTextSelectionForHighlighter(e) {
+  if (e.target.closest("#hl-toolbar") || e.target.closest("button") || e.target.closest("input")) return;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) {
+    hideHighlightToolbar();
+    return;
+  }
+  const text = sel.toString().trim();
+  if (!text || text.length > 140) {
+    hideHighlightToolbar();
+    return;
+  }
+  const anchorNode = sel.anchorNode?.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+  const cardEl = anchorNode?.closest("[data-hl-card]");
+  if (!cardEl) {
+    hideHighlightToolbar();
+    return;
+  }
+  const rect = sel.getRangeAt(0).getBoundingClientRect();
+  pendingSelection = { cardId: cardEl.dataset.hlCard, text };
+
+  const tb = document.getElementById("hl-toolbar");
+  tb.style.left = `${Math.max(12, Math.min(window.innerWidth - 220, rect.left + rect.width / 2 - 100))}px`;
+  tb.style.top = `${Math.max(10, rect.top - 42)}px`;
+  tb.classList.remove("hidden");
+}
+
+function hideHighlightToolbar() {
+  document.getElementById("hl-toolbar").classList.add("hidden");
+  pendingSelection = null;
+}
+
+function applyHighlight(color) {
+  if (!pendingSelection) return;
+  const { cardId, text } = pendingSelection;
+  const arr = state.user.highlights[cardId] || [];
+  const filtered = arr.filter((x) => x.text !== text);
+  filtered.push({ text, color });
+  state.user.highlights[cardId] = filtered;
+  saveUserState();
+  window.getSelection()?.removeAllRanges();
+  hideHighlightToolbar();
+  rerenderKeepingScroll();
+  showToast("형광펜 저장됨");
+}
+
+function eraseHighlight() {
+  if (!pendingSelection) return;
+  const { cardId, text } = pendingSelection;
+  const arr = state.user.highlights[cardId] || [];
+  state.user.highlights[cardId] = arr.filter((x) => !x.text.includes(text) && !text.includes(x.text));
+  if (state.user.highlights[cardId].length === 0) delete state.user.highlights[cardId];
+  saveUserState();
+  window.getSelection()?.removeAllRanges();
+  hideHighlightToolbar();
+  rerenderKeepingScroll();
+  showToast("형광펜 지움");
+}
+
+function rerenderKeepingScroll() {
+  const pane = document.getElementById("family-stream-pane") || document.querySelector(".detail-pane");
+  const saved = pane ? pane.scrollTop : 0;
+  render();
+  const newPane = document.getElementById("family-stream-pane") || document.querySelector(".detail-pane");
+  if (newPane) newPane.scrollTop = saved;
+}
+
 function openImageModal(src) {
-  const modal = document.getElementById("image-modal");
   document.getElementById("modal-img").src = src;
-  modal.classList.remove("hidden");
+  document.getElementById("image-modal").classList.remove("hidden");
 }
 
 function closeQuickPeek() {
@@ -153,9 +369,7 @@ function closeQuickPeek() {
 
 function switchView(viewName) {
   state.currentView = viewName;
-  document.querySelectorAll(".nav-item").forEach((b) => {
-    b.classList.toggle("active", b.dataset.view === viewName);
-  });
+  document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === viewName));
   render();
 }
 
@@ -163,21 +377,21 @@ function jumpToFamily(familyId, scrollToDrugId = null) {
   const fam = state.familiesById[familyId];
   if (!fam) return;
   state.selectedFamilyId = familyId;
-  if (!fam.in_main && state.drugFilter === "main") {
-    state.drugFilter = "all";
+  if (!fam.in_main && state.drugFilter === "main") state.drugFilter = "all";
+  if (state.chkFilter !== "all") {
+    state.chkFilter = "all";
+    document.querySelectorAll("[data-chk-filter]").forEach((b) =>
+      b.classList.toggle("active", b.dataset.chkFilter === "all")
+    );
   }
   switchView("drugs");
-  if (scrollToDrugId) {
-    requestAnimationFrame(() => scrollToDrugCard(scrollToDrugId));
-  }
+  if (scrollToDrugId) requestAnimationFrame(() => scrollToDrugCard(scrollToDrugId));
 }
 
 function jumpToDrug(drugId) {
   const d = state.drugsById[drugId];
   if (!d) return;
-  if (!d.in_main && state.drugFilter === "main") {
-    state.drugFilter = "all";
-  }
+  if (!d.in_main && state.drugFilter === "main") state.drugFilter = "all";
   jumpToFamily(d.family_id, d.id);
 }
 
@@ -186,12 +400,10 @@ function scrollToDrugCard(drugId) {
   if (!el) return;
   el.scrollIntoView({ behavior: "smooth", block: "start" });
   el.classList.add("highlight-pulse");
-  setTimeout(() => el.classList.remove("highlight-pulse"), 1400);
+  setTimeout(() => el.classList.remove("highlight-pulse"), 1300);
 }
 
 function jumpToChemical(chemId) {
-  const c = state.chemsById[chemId];
-  if (!c) return;
   state.chemHubMode = "core";
   state.selectedChemId = chemId;
   state.chemFilterGroup = "all";
@@ -199,12 +411,91 @@ function jumpToChemical(chemId) {
 }
 
 function jumpToNP(npId) {
-  const np = state.npById[npId];
-  if (!np) return;
   state.chemHubMode = "np";
   state.selectedNpId = npId;
   state.npFilterCat = "all";
   switchView("chemicals");
+}
+
+/* ===========================
+   UNIFIED QUICK-PEEK POPUP
+   =========================== */
+function openQuickPeekChem(chemId) {
+  const chem = state.chemsById[chemId];
+  if (!chem) return;
+  // Pull first linked NP compound for structure, skeleton, pathway, and PDF thumbnails!
+  const linkedNp = (chem.np_compound_ids || []).map((id) => state.npById[id]).find(Boolean) || null;
+  const structImg = (chem.structure_images && chem.structure_images[0]) || (linkedNp && linkedNp.structure_image) || "";
+
+  const qp = document.getElementById("quick-peek");
+  const badge = document.getElementById("qp-badge");
+  const title = document.getElementById("qp-title");
+  const sub = document.getElementById("qp-sub");
+  const jumpBtn = document.getElementById("qp-jump-btn");
+  const body = document.getElementById("qp-body");
+
+  badge.textContent = "⚗️ 성분 · 구조식 팝업";
+  badge.className = "qp-badge";
+  title.textContent = linkedNp && linkedNp.name_ko ? `${chem.name} (${linkedNp.name_ko})` : chem.name;
+  sub.textContent = [chem.class_raw || chem.class_group, linkedNp?.skeleton].filter(Boolean).join(" · ");
+  jumpBtn.onclick = () => {
+    closeQuickPeek();
+    jumpToChemical(chem.id);
+  };
+
+  body.innerHTML = `
+    ${
+      structImg
+        ? `<div class="np-struct-box">
+            <button type="button" class="np-rotate-btn" data-rotate-img>🔄 180°</button>
+            <img src="${esc(structImg)}" alt="${esc(chem.name)} 구조식" data-zoom-img="${esc(structImg)}" />
+          </div>`
+        : ""
+    }
+
+    <div class="qp-section">
+      <div class="qp-section-title">🌿 함유 생약 (${chem.drug_ids.length})</div>
+      <div class="chip-list">
+        ${chem.drug_ids
+          .map((did) => {
+            const d = state.drugsById[did];
+            return d ? `<button class="link-chip drug-chip" data-peek-drug="${esc(d.id)}">🌿 ${esc(d.name_ko)} (${esc(d.family_name_ko)})</button>` : "";
+          })
+          .join("")}
+      </div>
+    </div>
+
+    <div class="qp-section">
+      <table class="spec-table">
+        ${linkedNp?.pathway ? `<tr><td class="spec-cat-cell">생합성</td><td class="spec-val-cell">${esc(linkedNp.pathway)}</td></tr>` : ""}
+        ${chem.test_method ? `<tr><td class="spec-cat-cell">확인시험</td><td class="spec-val-cell">${esc(chem.test_method)}</td></tr>` : ""}
+        ${chem.action ? `<tr><td class="spec-cat-cell">약리작용</td><td class="spec-val-cell">${esc(chem.action)}</td></tr>` : ""}
+        ${linkedNp?.activity && linkedNp.activity !== chem.action ? `<tr><td class="spec-cat-cell">천연물특징</td><td class="spec-val-cell">${esc(linkedNp.activity)}</td></tr>` : ""}
+      </table>
+    </div>
+
+    ${
+      linkedNp && linkedNp.pdf_images && linkedNp.pdf_images.length
+        ? `<div class="qp-section">
+            <div class="qp-section-title">📄 강의자료 PDF 원본 구조식</div>
+            <div class="np-pdf-thumbs">
+              ${linkedNp.pdf_images
+                .map(
+                  (pi) => `
+                <div class="np-pdf-thumb" data-zoom-img="${esc(pi.image)}">
+                  <img src="${esc(pi.image)}" alt="PDF 구조식" loading="lazy" />
+                  <div class="np-pdf-cap">${esc(pi.chapter_title)} p.${esc(pi.page)}</div>
+                </div>`
+                )
+                .join("")}
+            </div>
+          </div>`
+        : ""
+    }
+  `;
+
+  qp.classList.remove("hidden");
+  bindQuickPeekBody(body);
 }
 
 function openQuickPeekNP(npId) {
@@ -217,19 +508,14 @@ function openQuickPeekNP(npId) {
   const jumpBtn = document.getElementById("qp-jump-btn");
   const body = document.getElementById("qp-body");
 
-  badge.textContent = `🖼️ 천연물 구조식 팝업 · ${np.category}`;
-  badge.className = "qp-badge np";
+  badge.textContent = `🖼️ 천연물 구조식 · ${np.category}`;
+  badge.className = "qp-badge";
   title.textContent = np.name_ko ? `${np.name} (${np.name_ko})` : np.name;
   sub.textContent = [np.subcategory, np.skeleton].filter(Boolean).join(" · ");
   jumpBtn.onclick = () => {
     closeQuickPeek();
     jumpToNP(np.id);
   };
-
-  const qTotal =
-    (np.related_questions.natprod?.length || 0) +
-    (np.related_questions.pharmacognosy?.length || 0) +
-    (np.related_questions.botany?.length || 0);
 
   body.innerHTML = `
     ${
@@ -249,7 +535,7 @@ function openQuickPeekNP(npId) {
               ${np.linked_drug_ids
                 .map((did) => {
                   const d = state.drugsById[did];
-                  return d ? `<button class="link-chip drug-chip" style="padding:5px 9px;font-size:12px;" data-peek-drug="${esc(d.id)}">🌿 ${esc(d.name_ko)} <span style="opacity:0.75;font-size:11px;">(${esc(d.family_name_ko)})</span></button>` : "";
+                  return d ? `<button class="link-chip drug-chip" data-peek-drug="${esc(d.id)}">🌿 ${esc(d.name_ko)} (${esc(d.family_name_ko)})</button>` : "";
                 })
                 .join("")}
             </div>
@@ -258,17 +544,18 @@ function openQuickPeekNP(npId) {
     }
 
     <div class="qp-section">
-      <div class="qp-section-title">📌 골격 · 생합성 · 기원 · 효능</div>
-      ${np.pathway ? `<div class="spec-item" style="border-left-color:var(--natprod);"><div class="spec-item-cat" style="color:var(--natprod);">생합성 경로</div><div class="spec-item-body">${esc(np.pathway)}</div></div>` : ""}
-      ${np.source ? `<div class="spec-item" style="border-left-color:var(--botany);"><div class="spec-item-cat" style="color:var(--botany);">기원생약</div><div class="spec-item-body">${esc(np.source)}</div></div>` : ""}
-      ${np.activity ? `<div class="spec-item" style="border-left-color:var(--pharm);"><div class="spec-item-cat" style="color:var(--pharm);">약리작용 / 특징</div><div class="spec-item-body">${esc(np.activity)}</div></div>` : ""}
-      ${np.test ? `<div class="spec-item"><div class="spec-item-cat">확인시험 / 정색반응</div><div class="spec-item-body">${esc(np.test)}</div></div>` : ""}
+      <table class="spec-table">
+        ${np.pathway ? `<tr><td class="spec-cat-cell">생합성</td><td class="spec-val-cell">${esc(np.pathway)}</td></tr>` : ""}
+        ${np.source ? `<tr><td class="spec-cat-cell">기원생약</td><td class="spec-val-cell">${esc(np.source)}</td></tr>` : ""}
+        ${np.activity ? `<tr><td class="spec-cat-cell">약리작용</td><td class="spec-val-cell">${esc(np.activity)}</td></tr>` : ""}
+        ${np.test ? `<tr><td class="spec-cat-cell">확인시험</td><td class="spec-val-cell">${esc(np.test)}</td></tr>` : ""}
+      </table>
     </div>
 
     ${
       np.pdf_images && np.pdf_images.length
         ? `<div class="qp-section">
-            <div class="qp-section-title">📄 강의자료 PDF 원본 구조식 (${np.pdf_images.length})</div>
+            <div class="qp-section-title">📄 강의자료 PDF 원본 구조식</div>
             <div class="np-pdf-thumbs">
               ${np.pdf_images
                 .map(
@@ -283,121 +570,15 @@ function openQuickPeekNP(npId) {
           </div>`
         : ""
     }
-
-    <div class="qp-section">
-      <div class="qp-section-title">📝 연관 기출문제 (${qTotal}문항)</div>
-      <button class="q-answer-toggle" style="width:100%;" id="qp-more-q">구조식 허브에서 전체 상세 · 기출 보기 ↗</button>
-    </div>
   `;
 
   qp.classList.remove("hidden");
-  bindQuickPeekBody(body, () => {
-    closeQuickPeek();
-    jumpToNP(np.id);
-  });
-}
-
-/* ===========================
-   QUICK-PEEK POPUP DRAWER
-   =========================== */
-function openQuickPeekChem(chemId) {
-  const chem = state.chemsById[chemId];
-  if (!chem) return;
-  const qp = document.getElementById("quick-peek");
-  const badge = document.getElementById("qp-badge");
-  const title = document.getElementById("qp-title");
-  const sub = document.getElementById("qp-sub");
-  const jumpBtn = document.getElementById("qp-jump-btn");
-  const body = document.getElementById("qp-body");
-
-  badge.textContent = "⚗️ 화학성분 연결 팝업";
-  badge.className = "qp-badge chem";
-  title.textContent = chem.name;
-  sub.textContent = chem.class_raw || chem.class_group;
-  jumpBtn.onclick = () => {
-    closeQuickPeek();
-    jumpToChemical(chem.id);
-  };
-
-  const qAll = [
-    ...chem.related_questions.natprod,
-    ...chem.related_questions.pharmacognosy,
-    ...chem.related_questions.botany,
-  ];
-
-  body.innerHTML = `
-    ${
-      chem.structure_images && chem.structure_images.length
-        ? `<div class="np-struct-box">
-            <button type="button" class="np-rotate-btn" data-rotate-img>🔄 180°</button>
-            <img src="${esc(chem.structure_images[0])}" alt="${esc(chem.name)} 구조식" data-zoom-img="${esc(chem.structure_images[0])}" />
-          </div>`
-        : ""
-    }
-    ${
-      chem.np_compound_ids && chem.np_compound_ids.length
-        ? `<div class="qp-section">
-            <div class="qp-section-title">🖼️ 매칭된 천연물 구조식 상세 (${chem.np_compound_ids.length})</div>
-            <div class="chip-list">
-              ${chem.np_compound_ids
-                .map((nid) => {
-                  const np = state.npById[nid];
-                  return np ? `<button class="link-chip np-chip" style="padding:5px 9px;font-size:12px;" data-peek-np="${esc(np.id)}">🖼️ ${esc(np.name)}</button>` : "";
-                })
-                .join("")}
-            </div>
-          </div>`
-        : ""
-    }
-    <div class="qp-section">
-      <div class="qp-section-title">🌿 함유 생약 (${chem.drug_ids.length})</div>
-      <div class="chip-list">
-        ${chem.drug_ids
-          .map((did) => {
-            const d = state.drugsById[did];
-            if (!d) return "";
-            return `<button class="link-chip drug-chip" style="padding:5px 9px;font-size:12px;" data-peek-drug="${esc(d.id)}">🌿 ${esc(d.name_ko)} <span style="opacity:0.75;font-size:11px;">(${esc(d.family_name_ko)})</span></button>`;
-          })
-          .join("")}
-      </div>
-      ${chem.drugs_raw ? `<div style="margin-top:6px;font-size:11.5px;color:#6b7280;">원문: ${esc(chem.drugs_raw)}</div>` : ""}
-    </div>
-
-    ${
-      chem.test_method
-        ? `<div class="qp-section">
-            <div class="qp-section-title">🧪 확인시험 / 정색반응</div>
-            <div class="spec-item"><div class="spec-item-body">${esc(chem.test_method)}</div></div>
-          </div>`
-        : ""
-    }
-
-    ${
-      chem.action
-        ? `<div class="qp-section">
-            <div class="qp-section-title">💊 약리작용 / 특징</div>
-            <div class="spec-item" style="border-left-color:var(--natprod);"><div class="spec-item-body">${esc(chem.action)}</div></div>
-          </div>`
-        : ""
-    }
-
-    <div class="qp-section">
-      <div class="qp-section-title">📝 연관 기출문제 (${qAll.length}문항)</div>
-      <button class="q-answer-toggle" style="width:100%;" id="qp-more-q">화학성분 허브에서 기출 ${qAll.length}문항 보기 ↗</button>
-    </div>
-  `;
-
-  qp.classList.remove("hidden");
-  bindQuickPeekBody(body, () => {
-    closeQuickPeek();
-    jumpToChemical(chem.id);
-  });
+  bindQuickPeekBody(body);
 }
 
 function openQuickPeekDrug(drugId) {
   const drug = state.drugsById[drugId];
   if (!drug) return;
-  const fam = state.familiesById[drug.family_id];
   const qp = document.getElementById("quick-peek");
   const badge = document.getElementById("qp-badge");
   const title = document.getElementById("qp-title");
@@ -405,8 +586,9 @@ function openQuickPeekDrug(drugId) {
   const jumpBtn = document.getElementById("qp-jump-btn");
   const body = document.getElementById("qp-body");
   const blurCls = state.hideMnemonics ? "blurred" : "";
+  const comps = getUnifiedDrugComponents(drug);
 
-  badge.textContent = `🌿 생약 연결 팝업 · ${drug.family_name_ko}`;
+  badge.textContent = `🌿 생약 · ${drug.family_name_ko}`;
   badge.className = "qp-badge drug";
   title.textContent = drug.name_ko;
   sub.textContent = drug.latin_name || "";
@@ -415,31 +597,16 @@ function openQuickPeekDrug(drugId) {
     jumpToDrug(drug.id);
   };
 
-  const qTotal =
-    drug.related_questions.pharmacognosy.length +
-    drug.related_questions.botany.length +
-    drug.related_questions.natprod.length;
-
   body.innerHTML = `
-    <div class="mnemonic-hero" style="padding:12px 14px;margin-bottom:14px;">
-      <div class="mnemonic-hero-title" style="margin-bottom:8px;">⭐ 최우선 메인 암기법</div>
+    <div class="mnemonic-hero">
       <div class="mnemonic-grid" style="grid-template-columns:1fr;">
         <div class="mnemonic-box">
-          <div class="mnemonic-box-label botany">🌿 식물학 (과명 암기법)</div>
-          <div class="mnemonic-target">
-            <span>${esc(drug.family_name_ko)}</span>
-            ${drug.family_name_latin ? `<span class="mnemonic-target-en">(${esc(drug.family_name_latin)})</span>` : ""}
-          </div>
-          <div class="mnemonic-text ${blurCls}" data-reveal>${esc(drug.main_mnemonics.botany || "— (미입력)")}</div>
-          ${fam && fam.family_mnemonic ? `<div style="margin-top:4px;font-size:11.5px;color:#92400e;">과명 팁: ${esc(fam.family_mnemonic)}</div>` : ""}
+          <div class="mnemonic-target">🌿 식물학 · <strong>${esc(drug.family_name_ko)}</strong> ${drug.family_name_latin ? `<span class="mnemonic-target-en">(${esc(drug.family_name_latin)})</span>` : ""}</div>
+          <div class="mnemonic-text ${blurCls}" data-reveal>${esc(drug.main_mnemonics.botany || "—")}</div>
         </div>
         <div class="mnemonic-box">
-          <div class="mnemonic-box-label pharm">💊 생약학 (생약명 암기법)</div>
-          <div class="mnemonic-target">
-            <span>${esc(drug.name_ko)}</span>
-            ${drug.latin_name ? `<span class="mnemonic-target-en">(${esc(drug.latin_name)})</span>` : ""}
-          </div>
-          <div class="mnemonic-text ${blurCls}" data-reveal>${esc(drug.main_mnemonics.pharmacognosy || "— (미입력)")}</div>
+          <div class="mnemonic-target">💊 생약학 · <strong>${esc(drug.name_ko)}</strong> ${drug.latin_name ? `<span class="mnemonic-target-en">(${esc(drug.latin_name)})</span>` : ""}</div>
+          <div class="mnemonic-text ${blurCls}" data-reveal>${esc(drug.main_mnemonics.pharmacognosy || "—")}</div>
         </div>
       </div>
     </div>
@@ -447,71 +614,37 @@ function openQuickPeekDrug(drugId) {
     ${
       drug.origin_plants.length
         ? `<div class="qp-section">
-            <div class="qp-section-title">🌱 기원식물 (생약명과 다름)</div>
-            ${drug.origin_plants
-              .map(
-                (o) => `<div class="origin-item"><div class="origin-plant-name">${esc(o.plant_name)}</div><div class="origin-detail">${esc(o.detail)}</div></div>`
-              )
-              .join("")}
+            <div class="qp-section-title">🌱 기원식물</div>
+            ${drug.origin_plants.map((o) => `<div class="origin-inline">${esc(o.plant_name)}<span>${esc(o.detail)}</span></div>`).join("")}
           </div>`
         : ""
     }
 
     ${
-      drug.chemical_ids.length || (drug.np_compound_ids && drug.np_compound_ids.length)
+      comps.length
         ? `<div class="qp-section">
-            <div class="qp-section-title">⚗️ 화학성분 · 🖼️ 천연물 구조식</div>
+            <div class="qp-section-title">⚗️ 성분 · 구조식 (${comps.length})</div>
             <div class="chip-list">
-              ${drug.chemical_ids
-                .map((cid) => {
-                  const c = state.chemsById[cid];
-                  return c ? `<button class="link-chip" style="padding:5px 9px;font-size:12px;" data-peek-chem="${esc(c.id)}">⚗️ ${esc(c.name)}</button>` : "";
-                })
-                .join("")}
-              ${(drug.np_compound_ids || [])
-                .map((nid) => {
-                  const np = state.npById[nid];
-                  return np ? `<button class="link-chip np-chip" style="padding:5px 9px;font-size:12px;" data-peek-np="${esc(np.id)}">🖼️ ${esc(np.name)}</button>` : "";
-                })
+              ${comps
+                .map((c) =>
+                  c.kind === "chem"
+                    ? `<button class="link-chip" data-peek-chem="${esc(c.id)}">⚗️ ${esc(c.label)}${c.hasStructure ? `<span class="chip-tag">구조식</span>` : ""}</button>`
+                    : `<button class="link-chip" data-peek-np="${esc(c.id)}">🖼️ ${esc(c.label)}</button>`
+                )
                 .join("")}
             </div>
           </div>`
         : ""
     }
 
-    ${
-      drug.spec_id_tests.length || drug.spec_details.length
-        ? `<div class="qp-section">
-            <div class="qp-section-title">🧪 생약규격학 (${drug.spec_id_tests.length + drug.spec_details.length})</div>
-            ${drug.spec_id_tests
-              .map(
-                (t) => `<div class="spec-item"><div class="spec-item-cat">확인시험</div><div class="spec-item-body">${esc(t.method)}</div>${t.mnemonic ? `<div class="spec-sub-mnemonic">💡 ${esc(t.mnemonic)}</div>` : ""}</div>`
-              )
-              .join("")}
-            ${drug.spec_details
-              .slice(0, 4)
-              .map(
-                (s) => `<div class="spec-item"><div class="spec-item-cat">${esc(s.category)}</div><div class="spec-item-body">${esc(s.content)}</div></div>`
-              )
-              .join("")}
-          </div>`
-        : ""
-    }
-
-    <div class="qp-section">
-      <div class="qp-section-title">📝 연관 기출문제 (${qTotal}문항)</div>
-      <button class="q-answer-toggle" style="width:100%;" id="qp-more-q">해당 과 도감에서 이동해 보기 ↗</button>
-    </div>
+    ${renderSpecTableHTML(drug, null, true)}
   `;
 
   qp.classList.remove("hidden");
-  bindQuickPeekBody(body, () => {
-    closeQuickPeek();
-    jumpToDrug(drug.id);
-  });
+  bindQuickPeekBody(body);
 }
 
-function bindQuickPeekBody(body, onMore) {
+function bindQuickPeekBody(body) {
   body.querySelectorAll("[data-peek-drug]").forEach((btn) => {
     btn.addEventListener("click", () => openQuickPeekDrug(btn.dataset.peekDrug));
   });
@@ -533,8 +666,6 @@ function bindQuickPeekBody(body, onMore) {
   body.querySelectorAll("[data-reveal]").forEach((el) => {
     el.addEventListener("click", () => el.classList.toggle("revealed"));
   });
-  const moreBtn = body.querySelector("#qp-more-q");
-  if (moreBtn) moreBtn.addEventListener("click", onMore);
 }
 
 /* ===========================
@@ -543,37 +674,24 @@ function bindQuickPeekBody(body, onMore) {
 function renderGlobalSearch(query, dropdown) {
   const ql = query.toLowerCase();
   const matchedDrugs = state.data.drugs
-    .filter((d) => {
-      const hay = [
-        d.name_ko,
-        ...d.aliases,
-        d.latin_name,
-        d.family_name_ko,
-        d.family_name_latin,
-        d.main_mnemonics.botany,
-        d.main_mnemonics.pharmacognosy,
-        ...d.origin_plants.map((o) => o.plant_name),
-      ]
+    .filter((d) =>
+      [d.name_ko, ...d.aliases, d.latin_name, d.family_name_ko, d.main_mnemonics.botany, d.main_mnemonics.pharmacognosy, ...d.origin_plants.map((o) => o.plant_name)]
         .join(" ")
-        .toLowerCase();
-      return hay.includes(ql);
-    })
-    .slice(0, 8);
-
-  const matchedChems = state.data.chemicals
-    .filter((c) => `${c.name} ${c.class_raw} ${c.drugs_raw} ${c.action}`.toLowerCase().includes(ql))
-    .slice(0, 5);
+        .toLowerCase()
+        .includes(ql)
+    )
+    .slice(0, 7);
 
   const matchedNPs = (state.data.np_compounds || [])
-    .filter((np) => `${np.name} ${np.name_ko} ${np.category} ${np.skeleton} ${np.source} ${np.activity}`.toLowerCase().includes(ql))
+    .filter((np) => `${np.name} ${np.name_ko} ${np.category} ${np.skeleton} ${np.source}`.toLowerCase().includes(ql))
     .slice(0, 6);
 
-  const matchedQs = Object.values(state.data.questions)
-    .filter((q) => `${q.front} ${q.back}`.toLowerCase().includes(ql))
-    .slice(0, 5);
+  const matchedChems = state.data.chemicals
+    .filter((c) => `${c.name} ${c.class_raw} ${c.drugs_raw}`.toLowerCase().includes(ql))
+    .slice(0, 4);
 
-  if (!matchedDrugs.length && !matchedChems.length && !matchedNPs.length && !matchedQs.length) {
-    dropdown.innerHTML = `<div class="search-result-item"><span class="search-result-sub">검색 결과가 없습니다.</span></div>`;
+  if (!matchedDrugs.length && !matchedNPs.length && !matchedChems.length) {
+    dropdown.innerHTML = `<div class="search-result-item"><div class="search-result-sub">검색 결과가 없습니다.</div></div>`;
     dropdown.classList.remove("hidden");
     return;
   }
@@ -582,41 +700,19 @@ function renderGlobalSearch(query, dropdown) {
   if (matchedDrugs.length) {
     html += `<div class="search-group-title">🌿 생약 (${matchedDrugs.length})</div>`;
     for (const d of matchedDrugs) {
-      html += `
-        <div class="search-result-item" data-search-drug="${esc(d.id)}">
-          <div class="search-result-title">${esc(d.name_ko)} <span style="color:#6b7280;font-weight:400">${esc(d.latin_name)}</span></div>
-          <div class="search-result-sub">${esc(d.family_name_ko)} · ${esc(d.main_mnemonics.pharmacognosy || d.main_mnemonics.botany || "생약 보기")}</div>
-        </div>`;
-    }
-  }
-  if (matchedChems.length) {
-    html += `<div class="search-group-title">⚗️ 화학성분 (${matchedChems.length})</div>`;
-    for (const c of matchedChems) {
-      html += `
-        <div class="search-result-item" data-search-chem="${esc(c.id)}">
-          <div class="search-result-title">${esc(c.name)}</div>
-          <div class="search-result-sub">${esc(c.class_group)} · ${esc(c.drugs_raw)}</div>
-        </div>`;
+      html += `<div class="search-result-item" data-search-drug="${esc(d.id)}"><div class="search-result-title">${esc(d.name_ko)} <span style="color:#64748b;font-weight:400">${esc(d.latin_name)}</span></div><div class="search-result-sub">${esc(d.family_name_ko)} · ${esc(d.main_mnemonics.pharmacognosy || d.main_mnemonics.botany || "")}</div></div>`;
     }
   }
   if (matchedNPs.length) {
     html += `<div class="search-group-title">🖼️ 천연물 구조식 (${matchedNPs.length})</div>`;
     for (const np of matchedNPs) {
-      html += `
-        <div class="search-result-item" data-search-np="${esc(np.id)}">
-          <div class="search-result-title">${esc(np.name)} ${np.name_ko ? `<span style="color:#6b7280;font-weight:400">(${esc(np.name_ko)})</span>` : ""}</div>
-          <div class="search-result-sub">${esc(np.category)} · ${esc(np.skeleton)} · ${esc(np.source)}</div>
-        </div>`;
+      html += `<div class="search-result-item" data-search-np="${esc(np.id)}"><div class="search-result-title">${esc(np.name)} ${np.name_ko ? `(${esc(np.name_ko)})` : ""}</div><div class="search-result-sub">${esc(np.category)} · ${esc(np.skeleton)}</div></div>`;
     }
   }
-  if (matchedQs.length) {
-    html += `<div class="search-group-title">📝 기출문제 (${matchedQs.length})</div>`;
-    for (const q of matchedQs) {
-      html += `
-        <div class="search-result-item" data-search-q="${esc(q.id)}">
-          <div class="search-result-title">[${esc(q.subject_label)}] ${esc(q.front.slice(0, 58))}...</div>
-          <div class="search-result-sub">${esc(q.back.slice(0, 75))}</div>
-        </div>`;
+  if (matchedChems.length) {
+    html += `<div class="search-group-title">⚗️ 핵심 화학성분 (${matchedChems.length})</div>`;
+    for (const c of matchedChems) {
+      html += `<div class="search-result-item" data-search-chem="${esc(c.id)}"><div class="search-result-title">${esc(c.name)}</div><div class="search-result-sub">${esc(c.class_group)} · ${esc(c.drugs_raw)}</div></div>`;
     }
   }
 
@@ -629,24 +725,16 @@ function renderGlobalSearch(query, dropdown) {
       jumpToDrug(el.dataset.searchDrug);
     });
   });
-  dropdown.querySelectorAll("[data-search-chem]").forEach((el) => {
-    el.addEventListener("click", () => {
-      dropdown.classList.add("hidden");
-      jumpToChemical(el.dataset.searchChem);
-    });
-  });
   dropdown.querySelectorAll("[data-search-np]").forEach((el) => {
     el.addEventListener("click", () => {
       dropdown.classList.add("hidden");
       openQuickPeekNP(el.dataset.searchNp);
     });
   });
-  dropdown.querySelectorAll("[data-search-q]").forEach((el) => {
+  dropdown.querySelectorAll("[data-search-chem]").forEach((el) => {
     el.addEventListener("click", () => {
       dropdown.classList.add("hidden");
-      state.qbankTab = "all_questions";
-      state.qbankSearch = query;
-      switchView("standalone-qbank");
+      openQuickPeekChem(el.dataset.searchChem);
     });
   });
 }
@@ -660,27 +748,26 @@ function render() {
   } else if (state.currentView === "chemicals") {
     renderChemicalsView(container);
   } else if (state.currentView === "np-quiz") {
-    renderNpQuizView(container);
-  } else if (state.currentView === "family-only") {
-    renderFamilyOnlyView(container);
-  } else if (state.currentView === "spec-general") {
-    renderSpecGeneralView(container);
-  } else if (state.currentView === "standalone-qbank") {
-    renderStandaloneQbankView(container);
+    container.innerHTML = `<div class="np-iframe-wrap"><iframe class="np-iframe" src="./np-app/index.html" title="천연물 구조식 퀴즈"></iframe></div>`;
+  } else if (state.currentView === "standalone") {
+    renderStandaloneView(container);
   }
 }
 
-function renderNpQuizView(container) {
-  container.innerHTML = `
-    <div class="np-iframe-wrap">
-      <iframe class="np-iframe" src="./np-app/index.html" title="천연물화학 구조식 퀴즈 및 PDF 도감"></iframe>
-    </div>
-  `;
+/* ===========================
+   VIEW 1: 과 · 생약 통합 도감
+   =========================== */
+function drugMatchesUserFilter(drug) {
+  if (state.chkFilter === "all") return true;
+  if (state.chkFilter === "hl") {
+    const hls = state.user.highlights[drug.id];
+    return Boolean(hls && hls.length > 0);
+  }
+  const slot = Number(state.chkFilter);
+  const arr = state.user.checks[drug.id] || [];
+  return arr.includes(slot);
 }
 
-/* ===========================
-   VIEW 1: 과 · 생약 통합 도감 (과 선택 → 소속 생약 줄줄이 보기!)
-   =========================== */
 function renderDrugsView(container) {
   const fSearch = state.drugSearch.trim().toLowerCase();
 
@@ -692,20 +779,14 @@ function renderDrugsView(container) {
           if (!d) return false;
           if (state.drugFilter === "main" && !d.in_main) return false;
           if (state.drugFilter === "extra" && d.in_main) return false;
+          if (!drugMatchesUserFilter(d)) return false;
           if (fSearch) {
             const hay = [
-              fam.name_ko,
-              fam.name_latin,
-              fam.family_mnemonic,
-              d.name_ko,
-              ...d.aliases,
-              d.latin_name,
-              d.main_mnemonics.botany,
-              d.main_mnemonics.pharmacognosy,
+              fam.name_ko, fam.name_latin, fam.family_mnemonic,
+              d.name_ko, ...d.aliases, d.latin_name,
+              d.main_mnemonics.botany, d.main_mnemonics.pharmacognosy,
               ...d.origin_plants.map((o) => o.plant_name),
-            ]
-              .join(" ")
-              .toLowerCase();
+            ].join(" ").toLowerCase();
             return hay.includes(fSearch);
           }
           return true;
@@ -724,17 +805,11 @@ function renderDrugsView(container) {
     <div class="split-view">
       <div class="list-pane">
         <div class="list-controls">
-          <input
-            type="text"
-            id="drug-list-search"
-            class="list-filter-input"
-            placeholder="과명 · 생약명 · 암기법 필터..."
-            value="${esc(state.drugSearch)}"
-          />
+          <input type="text" id="drug-list-search" class="list-filter-input" placeholder="과명 · 생약명 필터..." value="${esc(state.drugSearch)}" />
           <div class="pill-tabs">
             <button class="pill-btn ${state.drugFilter === "main" ? "active" : ""}" data-df="main">메인 기준표</button>
             <button class="pill-btn ${state.drugFilter === "all" ? "active" : ""}" data-df="all">전체</button>
-            <button class="pill-btn ${state.drugFilter === "extra" ? "active" : ""}" data-df="extra">추가 생약</button>
+            <button class="pill-btn ${state.drugFilter === "extra" ? "active" : ""}" data-df="extra">추가</button>
           </div>
         </div>
         <div class="list-scroll">
@@ -746,7 +821,6 @@ function renderDrugsView(container) {
                   <div class="family-title-wrap">
                     <div class="family-title">${fam.in_main && fam.order < 58 ? `${Math.floor(fam.order)}. ` : ""}${esc(fam.name_ko)}</div>
                     ${fam.name_latin ? `<div class="family-latin">${esc(fam.name_latin)}</div>` : ""}
-                    ${fam.family_mnemonic ? `<div class="family-mn-preview ${state.hideMnemonics ? "mnemonic-text blurred" : ""}">${esc(fam.family_mnemonic)}</div>` : ""}
                   </div>
                   <span class="family-count">${famDrugs.length}</span>
                 </button>`;
@@ -756,7 +830,9 @@ function renderDrugsView(container) {
       </div>
 
       <div class="detail-pane" id="family-stream-pane">
-        ${activeEntry ? renderFamilyStreamHTML(activeEntry.fam, activeEntry.famDrugs) : `<div class="empty-hint">일치하는 과가 없습니다.</div>`}
+        <div class="stream-inner">
+          ${activeEntry ? renderFamilyStreamHTML(activeEntry.fam, activeEntry.famDrugs) : `<div class="empty-hint">조건에 맞는 생약이 없습니다.</div>`}
+        </div>
       </div>
     </div>
   `;
@@ -799,34 +875,64 @@ function renderFamilyStreamHTML(fam, famDrugs) {
   const blurCls = state.hideMnemonics ? "blurred" : "";
   return `
     <div class="family-hero-banner">
-      <div class="family-hero-top">
-        <div>
-          <span class="badge badge-botany" style="margin-bottom:6px;">🌿 과(Family) 전체 모아보기 · 총 ${famDrugs.length}종</span>
-          <h2 class="family-hero-title">
-            ${fam.in_main && fam.order < 58 ? `${Math.floor(fam.order)}. ` : ""}${esc(fam.name_ko)}
-            ${fam.name_latin ? `<span class="family-hero-latin">(${esc(fam.name_latin)})</span>` : ""}
-          </h2>
-        </div>
-      </div>
-      ${
-        fam.family_mnemonic
-          ? `<div class="family-hero-mn">🏷️ 과명 암기법: <span class="mnemonic-text ${blurCls}" data-reveal>${esc(fam.family_mnemonic)}</span></div>`
-          : ""
-      }
+      <h2 class="family-hero-title">
+        ${fam.in_main && fam.order < 58 ? `${Math.floor(fam.order)}. ` : ""}${esc(fam.name_ko)}
+        ${fam.name_latin ? `<span class="family-hero-latin">(${esc(fam.name_latin)})</span>` : ""}
+      </h2>
+      ${fam.family_mnemonic ? `<div class="family-hero-mn">🏷️ 과명 암기법: <span class="mnemonic-text ${blurCls}" data-reveal>${esc(fam.family_mnemonic)}</span></div>` : ""}
       <div class="drug-anchor-bar">
-        ${famDrugs
-          .map((d) => `<button class="anchor-pill" data-scroll-drug="${esc(d.id)}">${esc(d.name_ko)}</button>`)
-          .join("")}
+        ${famDrugs.map((d) => `<button class="anchor-pill" data-scroll-drug="${esc(d.id)}">${esc(d.name_ko)}</button>`).join("")}
       </div>
     </div>
-
-    ${famDrugs.map((drug) => renderDrugCardInStreamHTML(drug)).join("")}
+    ${famDrugs.map((drug) => renderDrugCardHTML(drug)).join("")}
   `;
 }
 
-function renderDrugCardInStreamHTML(drug) {
+function renderSpecTableHTML(drug, cardIdForHL = null, showAll = false) {
+  const rows = [];
+  for (const t of drug.spec_id_tests || []) {
+    rows.push({ cat: "확인시험", body: t.method, mn: t.mnemonic });
+  }
+  for (const s of drug.spec_details || []) {
+    rows.push({ cat: s.category, body: s.content, mn: s.extra_mnemonic });
+  }
+  if (!rows.length) return "";
+
+  const isExpanded = showAll || state.expandedSpecCards.has(drug.id) || rows.length <= 3;
+  const visible = isExpanded ? rows : rows.slice(0, 3);
+  const blurCls = state.hideMnemonics ? "blurred" : "";
+
+  const textFn = (txt) => (cardIdForHL ? renderTextWithHL(cardIdForHL, txt) : esc(txt));
+
+  return `
+    <table class="spec-table">
+      ${visible
+        .map(
+          (r) => `
+        <tr>
+          <td class="spec-cat-cell">${esc(r.cat)}</td>
+          <td class="spec-val-cell">
+            ${textFn(r.body)}
+            ${r.mn ? `<div class="spec-mn-inline">💡 <span class="${blurCls}" data-reveal>${textFn(r.mn)}</span></div>` : ""}
+          </td>
+        </tr>`
+        )
+        .join("")}
+    </table>
+    ${
+      !showAll && rows.length > 3
+        ? `<button class="spec-more-btn" data-toggle-spec="${esc(drug.id)}">${isExpanded ? "생규 접기 ▴" : `+ 생규 항목 ${rows.length - 3}개 더보기 ▾`}</button>`
+        : ""
+    }
+  `;
+}
+
+function renderDrugCardHTML(drug) {
   const blurCls = state.hideMnemonics ? "blurred" : "";
   const aliasesExtra = drug.aliases.filter((a) => a !== drug.canonical_name);
+  const comps = getUnifiedDrugComponents(drug);
+  const checks = state.user.checks[drug.id] || [];
+  const hl = (txt) => renderTextWithHL(drug.id, txt);
 
   const qPharm = drug.related_questions.pharmacognosy;
   const qBot = drug.related_questions.botany;
@@ -842,114 +948,87 @@ function renderDrugCardInStreamHTML(drug) {
   if (activeQTab === "botany") activeQIds = qBot;
   if (activeQTab === "natprod") activeQIds = qNat;
 
+  const hasSpec = (drug.spec_id_tests && drug.spec_id_tests.length) || (drug.spec_details && drug.spec_details.length);
+
   return `
-    <article class="drug-stream-card" id="card-${esc(drug.id)}">
+    <article class="drug-stream-card" id="card-${esc(drug.id)}" data-hl-card="${esc(drug.id)}">
       <div class="drug-card-header">
         <div class="detail-title-row">
           <h3 class="drug-card-title">${esc(drug.name_ko)}</h3>
           ${drug.latin_name ? `<span class="detail-latin">${esc(drug.latin_name)}</span>` : ""}
+          ${aliasesExtra.length ? `<span class="alias-inline">· ${esc(aliasesExtra.join(", "))}</span>` : ""}
         </div>
-        <div class="detail-meta-row">
-          ${drug.in_main ? `<span class="badge badge-main">⭐ 메인 기준표</span>` : `<span class="badge badge-gray">추가 생약</span>`}
-          ${aliasesExtra.length ? `<span class="badge badge-gray">이명: ${esc(aliasesExtra.join(" / "))}</span>` : ""}
+
+        <div class="card-check-group" title="체크 1(중요) · 2(헷갈림) · 3(직전암기)">
+          <button class="card-chk-btn ${checks.includes(1) ? "on-1" : ""}" data-chk-drug="${esc(drug.id)}" data-chk-slot="1">1</button>
+          <button class="card-chk-btn ${checks.includes(2) ? "on-2" : ""}" data-chk-drug="${esc(drug.id)}" data-chk-slot="2">2</button>
+          <button class="card-chk-btn ${checks.includes(3) ? "on-3" : ""}" data-chk-drug="${esc(drug.id)}" data-chk-slot="3">3</button>
         </div>
       </div>
 
-      <!-- 최우선 메인 암기법 -->
+      <!-- 1층: 최우선 메인 암기법 -->
       <div class="mnemonic-hero">
-        <div class="mnemonic-hero-title">
-          <span>⭐ 최우선 메인 암기법</span>
-          ${state.hideMnemonics ? `<span style="font-size:11px;font-weight:500;">클릭 시 공개</span>` : ""}
-        </div>
         <div class="mnemonic-grid">
           <div class="mnemonic-box">
-            <div class="mnemonic-box-label botany">🌿 식물학 (과명 암기법)</div>
             <div class="mnemonic-target">
-              <span>${esc(drug.family_name_ko)}</span>
+              🌿 식물학 · <strong>${esc(drug.family_name_ko)}</strong>
               ${drug.family_name_latin ? `<span class="mnemonic-target-en">(${esc(drug.family_name_latin)})</span>` : ""}
             </div>
-            <div class="mnemonic-text ${blurCls}" data-reveal>${esc(drug.main_mnemonics.botany || "— (미입력)")}</div>
+            <div class="mnemonic-text ${blurCls}" data-reveal>${hl(drug.main_mnemonics.botany || "—")}</div>
           </div>
           <div class="mnemonic-box">
-            <div class="mnemonic-box-label pharm">💊 생약학 (생약명 암기법)</div>
             <div class="mnemonic-target">
-              <span>${esc(drug.name_ko)}</span>
+              💊 생약학 · <strong>${esc(drug.name_ko)}</strong>
               ${drug.latin_name ? `<span class="mnemonic-target-en">(${esc(drug.latin_name)})</span>` : ""}
             </div>
-            <div class="mnemonic-text ${blurCls}" data-reveal>${esc(drug.main_mnemonics.pharmacognosy || "— (미입력)")}</div>
+            <div class="mnemonic-text ${blurCls}" data-reveal>${hl(drug.main_mnemonics.pharmacognosy || "—")}</div>
           </div>
         </div>
       </div>
 
-      <!-- 기원식물 -->
+      <!-- 2층: 기원식물 -->
       ${
         drug.origin_plants.length
-          ? `<div class="drug-sub-block">
-              <div class="drug-sub-label"><span class="badge badge-botany">기원식물</span> 생약명과 다른 주의 항목</div>
-              ${drug.origin_plants
-                .map(
-                  (o) => `<div class="origin-item"><div class="origin-plant-name">🌱 ${esc(o.plant_name)}</div><div class="origin-detail">${esc(o.detail)}</div></div>`
-                )
-                .join("")}
-            </div>`
-          : ""
-      }
-
-      <!-- 화학성분 + 천연물 구조식 (클릭 시 우측 팝업!) -->
-      ${
-        drug.chemical_ids.length || (drug.np_compound_ids && drug.np_compound_ids.length)
-          ? `<div class="drug-sub-block">
-              <div class="drug-sub-label"><span class="badge badge-natprod">화학성분 · 구조식</span> 클릭 시 우측 팝업으로 구조식·효능 확인</div>
-              <div class="chip-list">
-                ${drug.chemical_ids
-                  .map((cid) => {
-                    const c = state.chemsById[cid];
-                    if (!c) return "";
-                    return `<button class="link-chip" data-jump-chem="${esc(c.id)}">⚗️ ${esc(c.name)} <span style="font-size:11px;opacity:0.75;">(${esc(c.class_group)})</span></button>`;
-                  })
-                  .join("")}
-                ${(drug.np_compound_ids || [])
-                  .map((nid) => {
-                    const np = state.npById[nid];
-                    if (!np) return "";
-                    return `<button class="link-chip np-chip" data-jump-np="${esc(np.id)}">🖼️ ${esc(np.name)}${np.name_ko ? ` (${esc(np.name_ko)})` : ""}</button>`;
-                  })
-                  .join("")}
+          ? `<div class="compact-row">
+              <div class="compact-row-label">기원식물</div>
+              <div class="compact-row-body">
+                ${drug.origin_plants.map((o) => `<div class="origin-inline">🌱 ${hl(o.plant_name)}<span>${hl(o.detail)}</span></div>`).join("")}
               </div>
             </div>`
           : ""
       }
 
-      <!-- 생약규격학 -->
+      <!-- 3층: 중복 제거된 통합 성분·구조식 칩 (클릭 시 우측 팝업) -->
       ${
-        drug.spec_id_tests.length || drug.spec_details.length
-          ? `<div class="drug-sub-block">
-              <div class="drug-sub-label"><span class="badge badge-spec">생약규격학</span> 확인시험 · 정량법 · 지표성분 · 성상</div>
-              ${drug.spec_id_tests
-                .map(
-                  (t) => `
-                <div class="spec-item">
-                  <div class="spec-item-cat">확인시험 (생규 암기법)</div>
-                  <div class="spec-item-body">${esc(t.method)}</div>
-                  ${t.mnemonic ? `<div class="spec-sub-mnemonic">💡 보조 암기법: <span class="${blurCls}" data-reveal>${esc(t.mnemonic)}</span></div>` : ""}
-                </div>`
-                )
-                .join("")}
-              ${drug.spec_details
-                .map(
-                  (s) => `
-                <div class="spec-item">
-                  <div class="spec-item-cat">${esc(s.category)}</div>
-                  <div class="spec-item-body">${esc(s.content)}</div>
-                  ${s.extra_mnemonic ? `<div class="spec-sub-mnemonic">💡 보조 암기법: <span class="${blurCls}" data-reveal>${esc(s.extra_mnemonic)}</span></div>` : ""}
-                </div>`
-                )
-                .join("")}
+        comps.length
+          ? `<div class="compact-row">
+              <div class="compact-row-label">성분·구조식</div>
+              <div class="compact-row-body">
+                <div class="chip-list">
+                  ${comps
+                    .map((c) =>
+                      c.kind === "chem"
+                        ? `<button class="link-chip" data-jump-chem="${esc(c.id)}">⚗️ ${esc(c.label)}${c.hasStructure ? `<span class="chip-tag">구조식</span>` : ""}</button>`
+                        : `<button class="link-chip" data-jump-np="${esc(c.id)}">🖼️ ${esc(c.label)}</button>`
+                    )
+                    .join("")}
+                </div>
+              </div>
             </div>`
           : ""
       }
 
-      <!-- 연관 기출문제 (기본 접힘 -> 필요할 때 꺼내보기!) -->
+      <!-- 4층: 생약규격학 1개 요약 표 -->
+      ${
+        hasSpec
+          ? `<div class="compact-row">
+              <div class="compact-row-label">생약규격학</div>
+              <div class="compact-row-body">${renderSpecTableHTML(drug, drug.id, false)}</div>
+            </div>`
+          : ""
+      }
+
+      <!-- 5층: 조용한 접이식 기출 바 -->
       ${
         qAll.length > 0
           ? `<div class="q-collapse-wrap">
@@ -978,7 +1057,7 @@ function renderDrugCardInStreamHTML(drug) {
 }
 
 /* ===========================
-   VIEW 2: 화학성분 · 천연물 구조식 허브
+   VIEW 2: 성분 · 구조식 허브
    =========================== */
 function renderChemicalsView(container) {
   const cSearch = state.chemSearch.trim().toLowerCase();
@@ -989,9 +1068,7 @@ function renderChemicalsView(container) {
     const cats = ["all", ...Array.from(new Set(allNPs.map((x) => x.category).filter(Boolean)))];
     const filtered = allNPs.filter((np) => {
       if (state.npFilterCat !== "all" && np.category !== state.npFilterCat) return false;
-      if (cSearch) {
-        return `${np.name} ${np.name_ko} ${np.category} ${np.subcategory} ${np.skeleton} ${np.source} ${np.activity}`.toLowerCase().includes(cSearch);
-      }
+      if (cSearch) return `${np.name} ${np.name_ko} ${np.category} ${np.skeleton} ${np.source} ${np.activity}`.toLowerCase().includes(cSearch);
       return true;
     });
     const selected = state.npById[state.selectedNpId] || filtered[0];
@@ -1001,50 +1078,38 @@ function renderChemicalsView(container) {
         <div class="list-pane">
           <div class="list-controls">
             <div class="pill-tabs">
-              <button class="pill-btn" data-chmode="core">생약 핵심 성분 (${state.data.chemicals.length})</button>
-              <button class="pill-btn active" data-chmode="np">천연물 구조식 (${allNPs.length})</button>
+              <button class="pill-btn" data-chmode="core">생약 핵심 (${state.data.chemicals.length})</button>
+              <button class="pill-btn active" data-chmode="np">구조식 전체 (${allNPs.length})</button>
             </div>
-            <input type="text" id="chem-list-search" class="list-filter-input" placeholder="성분명 · 골격 · 기원 · 효능 검색..." value="${esc(state.chemSearch)}" />
+            <input type="text" id="chem-list-search" class="list-filter-input" placeholder="성분 · 골격 · 기원 검색..." value="${esc(state.chemSearch)}" />
             <div class="pill-tabs">
-              ${cats
-                .map((g) => `<button class="pill-btn ${state.npFilterCat === g ? "active" : ""}" data-npcat="${esc(g)}">${g === "all" ? "전체" : esc(g)}</button>`)
-                .join("")}
+              ${cats.map((g) => `<button class="pill-btn ${state.npFilterCat === g ? "active" : ""}" data-npcat="${esc(g)}">${g === "all" ? "전체" : esc(g)}</button>`).join("")}
             </div>
           </div>
           <div class="list-scroll">
             ${filtered
               .map(
                 (np) => `
-              <button class="drug-list-item ${selected && np.id === selected.id ? "active" : ""}" data-np-id="${esc(np.id)}">
-                <div>
-                  <div class="drug-item-name">${esc(np.name)}</div>
-                  <div style="font-size:11px;color:#6b7280;">${esc(np.name_ko || np.category)} · ${esc(np.skeleton)}</div>
+              <button class="family-list-btn ${selected && np.id === selected.id ? "active" : ""}" data-np-id="${esc(np.id)}">
+                <div class="family-title-wrap">
+                  <div class="family-title">${esc(np.name)}</div>
+                  <div class="family-latin">${esc(np.name_ko || np.category)}</div>
                 </div>
-                ${np.linked_drug_ids.length ? `<span class="family-count">${np.linked_drug_ids.length}생약</span>` : ""}
+                ${np.linked_drug_ids.length ? `<span class="family-count">${np.linked_drug_ids.length}</span>` : ""}
               </button>`
               )
               .join("")}
           </div>
         </div>
         <div class="detail-pane">
-          ${selected ? renderNPDetailHTML(selected) : `<div class="empty-hint">천연물 성분을 선택해 주세요.</div>`}
+          ${selected ? renderNPDetailHTML(selected) : `<div class="empty-hint">성분을 선택해 주세요.</div>`}
         </div>
       </div>
     `;
 
     bindChemHubCommon(container);
-    container.querySelectorAll("[data-npcat]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.npFilterCat = btn.dataset.npcat;
-        render();
-      });
-    });
-    container.querySelectorAll("[data-np-id]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.selectedNpId = btn.dataset.npId;
-        render();
-      });
-    });
+    container.querySelectorAll("[data-npcat]").forEach((btn) => btn.addEventListener("click", () => { state.npFilterCat = btn.dataset.npcat; render(); }));
+    container.querySelectorAll("[data-np-id]").forEach((btn) => btn.addEventListener("click", () => { state.selectedNpId = btn.dataset.npId; render(); }));
     bindDetailInteractions(container);
     return;
   }
@@ -1052,12 +1117,9 @@ function renderChemicalsView(container) {
   const groups = ["all", ...Array.from(new Set(state.data.chemicals.map((c) => c.class_group)))];
   const filtered = state.data.chemicals.filter((c) => {
     if (state.chemFilterGroup !== "all" && c.class_group !== state.chemFilterGroup) return false;
-    if (cSearch) {
-      return `${c.name} ${c.class_raw} ${c.drugs_raw} ${c.test_method} ${c.action}`.toLowerCase().includes(cSearch);
-    }
+    if (cSearch) return `${c.name} ${c.class_raw} ${c.drugs_raw} ${c.action}`.toLowerCase().includes(cSearch);
     return true;
   });
-
   const selected = state.chemsById[state.selectedChemId] || filtered[0];
 
   container.innerHTML = `
@@ -1065,73 +1127,44 @@ function renderChemicalsView(container) {
       <div class="list-pane">
         <div class="list-controls">
           <div class="pill-tabs">
-            <button class="pill-btn active" data-chmode="core">생약 핵심 성분 (${state.data.chemicals.length})</button>
-            <button class="pill-btn" data-chmode="np">천연물 구조식 (${(state.data.np_compounds || []).length})</button>
+            <button class="pill-btn active" data-chmode="core">생약 핵심 (${state.data.chemicals.length})</button>
+            <button class="pill-btn" data-chmode="np">구조식 전체 (${(state.data.np_compounds || []).length})</button>
           </div>
-          <input
-            type="text"
-            id="chem-list-search"
-            class="list-filter-input"
-            placeholder="성분명 · 계열 · 생약 · 작용 검색..."
-            value="${esc(state.chemSearch)}"
-          />
+          <input type="text" id="chem-list-search" class="list-filter-input" placeholder="성분 · 계열 · 생약 검색..." value="${esc(state.chemSearch)}" />
           <div class="pill-tabs">
-            ${groups
-              .map(
-                (g) => `
-              <button class="pill-btn ${state.chemFilterGroup === g ? "active" : ""}" data-cg="${esc(g)}">
-                ${g === "all" ? "전체" : esc(g)}
-              </button>`
-              )
-              .join("")}
+            ${groups.map((g) => `<button class="pill-btn ${state.chemFilterGroup === g ? "active" : ""}" data-cg="${esc(g)}">${g === "all" ? "전체" : esc(g)}</button>`).join("")}
           </div>
         </div>
         <div class="list-scroll">
           ${filtered
             .map(
               (c) => `
-            <button class="drug-list-item ${selected && c.id === selected.id ? "active" : ""}" data-chem-id="${esc(c.id)}">
-              <div>
-                <div class="drug-item-name">${c.structure_images && c.structure_images.length ? "🖼️ " : ""}${esc(c.name)}</div>
-                <div style="font-size:11px;color:#6b7280;">${esc(c.class_group)}</div>
+            <button class="family-list-btn ${selected && c.id === selected.id ? "active" : ""}" data-chem-id="${esc(c.id)}">
+              <div class="family-title-wrap">
+                <div class="family-title">${esc(c.name)}</div>
+                <div class="family-latin">${esc(c.class_group)}</div>
               </div>
-              <span class="family-count">${c.drug_ids.length}생약</span>
+              <span class="family-count">${c.drug_ids.length}</span>
             </button>`
             )
             .join("")}
         </div>
       </div>
-
       <div class="detail-pane">
-        ${selected ? renderChemicalDetailHTML(selected) : `<div class="empty-hint">화학성분을 선택해 주세요.</div>`}
+        ${selected ? renderChemicalDetailHTML(selected) : `<div class="empty-hint">성분을 선택해 주세요.</div>`}
       </div>
     </div>
   `;
 
   bindChemHubCommon(container);
-  container.querySelectorAll("[data-cg]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.chemFilterGroup = btn.dataset.cg;
-      render();
-    });
-  });
-
-  container.querySelectorAll("[data-chem-id]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.selectedChemId = btn.dataset.chemId;
-      render();
-    });
-  });
-
+  container.querySelectorAll("[data-cg]").forEach((btn) => btn.addEventListener("click", () => { state.chemFilterGroup = btn.dataset.cg; render(); }));
+  container.querySelectorAll("[data-chem-id]").forEach((btn) => btn.addEventListener("click", () => { state.selectedChemId = btn.dataset.chemId; render(); }));
   bindDetailInteractions(container);
 }
 
 function bindChemHubCommon(container) {
   container.querySelectorAll("[data-chmode]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.chemHubMode = btn.dataset.chmode;
-      render();
-    });
+    btn.addEventListener("click", () => { state.chemHubMode = btn.dataset.chmode; render(); });
   });
   const searchEl = document.getElementById("chem-list-search");
   if (searchEl) {
@@ -1139,12 +1172,69 @@ function bindChemHubCommon(container) {
       state.chemSearch = searchEl.value;
       render();
       const el = document.getElementById("chem-list-search");
-      if (el) {
-        el.focus();
-        el.setSelectionRange(el.value.length, el.value.length);
-      }
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
     });
   }
+}
+
+function renderChemicalDetailHTML(chem) {
+  const linkedNp = (chem.np_compound_ids || []).map((id) => state.npById[id]).find(Boolean) || null;
+  const structImg = (chem.structure_images && chem.structure_images[0]) || (linkedNp && linkedNp.structure_image) || "";
+  const qPharm = chem.related_questions.pharmacognosy;
+  const qBot = chem.related_questions.botany;
+  const qNat = chem.related_questions.natprod;
+  const qAll = [...qNat, ...qPharm, ...qBot];
+  const panelKey = `chem_${chem.id}`;
+  const isQOpen = state.openQuestionPanels.has(panelKey);
+  const activeQTab = state.questionTabByPanel[panelKey] || "all";
+  const activeQIds = activeQTab === "pharmacognosy" ? qPharm : activeQTab === "botany" ? qBot : activeQTab === "natprod" ? qNat : qAll;
+
+  return `
+    <div class="section-card" data-hl-card="${esc(chem.id)}">
+      <h2 class="family-hero-title" style="margin-bottom:4px;">${esc(chem.name)}</h2>
+      <div style="font-size:12.5px;color:#64748b;margin-bottom:12px;">${esc(chem.class_raw || chem.class_group)}${linkedNp?.skeleton ? ` · 골격: ${esc(linkedNp.skeleton)}` : ""}</div>
+
+      ${structImg ? `<div class="np-struct-box"><button type="button" class="np-rotate-btn" data-rotate-img>🔄 180°</button><img src="${esc(structImg)}" alt="${esc(chem.name)}" data-zoom-img="${esc(structImg)}" /></div>` : ""}
+
+      <div class="compact-row">
+        <div class="compact-row-label">함유 생약</div>
+        <div class="compact-row-body">
+          <div class="chip-list">
+            ${chem.drug_ids.map((did) => { const d = state.drugsById[did]; return d ? `<button class="link-chip drug-chip" data-jump-drug="${esc(d.id)}">🌿 ${esc(d.name_ko)} (${esc(d.family_name_ko)})</button>` : ""; }).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="compact-row">
+        <div class="compact-row-label">핵심 정리</div>
+        <div class="compact-row-body">
+          <table class="spec-table">
+            ${linkedNp?.pathway ? `<tr><td class="spec-cat-cell">생합성</td><td class="spec-val-cell">${renderTextWithHL(chem.id, linkedNp.pathway)}</td></tr>` : ""}
+            ${chem.test_method ? `<tr><td class="spec-cat-cell">확인시험</td><td class="spec-val-cell">${renderTextWithHL(chem.id, chem.test_method)}</td></tr>` : ""}
+            ${chem.action ? `<tr><td class="spec-cat-cell">약리작용</td><td class="spec-val-cell">${renderTextWithHL(chem.id, chem.action)}</td></tr>` : ""}
+          </table>
+        </div>
+      </div>
+
+      ${
+        linkedNp && linkedNp.pdf_images && linkedNp.pdf_images.length
+          ? `<div class="compact-row"><div class="compact-row-label">PDF 원본</div><div class="compact-row-body"><div class="np-pdf-thumbs">${linkedNp.pdf_images.map((pi) => `<div class="np-pdf-thumb" data-zoom-img="${esc(pi.image)}"><img src="${esc(pi.image)}" loading="lazy" /><div class="np-pdf-cap">${esc(pi.chapter_title)} p.${esc(pi.page)}</div></div>`).join("")}</div></div></div>`
+          : ""
+      }
+
+      ${
+        qAll.length > 0
+          ? `<div class="q-collapse-wrap">
+              <button class="q-collapse-trigger" data-toggle-qpanel="${esc(panelKey)}">
+                <span>📝 연관 기출문제 ${qAll.length}문항 ${isQOpen ? "접기 ▴" : "꺼내보기 ▾"}</span>
+                <span class="q-collapse-counts">천연물 ${qNat.length} · 생약 ${qPharm.length} · 식물 ${qBot.length}</span>
+              </button>
+              ${isQOpen ? `<div class="q-collapse-body"><div class="q-tabs"><button class="q-tab-btn ${activeQTab === "all" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="all">전체 (${qAll.length})</button><button class="q-tab-btn ${activeQTab === "natprod" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="natprod">천연물 (${qNat.length})</button><button class="q-tab-btn ${activeQTab === "pharmacognosy" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="pharmacognosy">생약 (${qPharm.length})</button><button class="q-tab-btn ${activeQTab === "botany" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="botany">식물 (${qBot.length})</button></div>${activeQIds.map((qid) => renderQuestionCardHTML(state.data.questions[qid])).join("")}</div>` : ""}
+            </div>`
+          : ""
+      }
+    </div>
+  `;
 }
 
 function renderNPDetailHTML(np) {
@@ -1152,74 +1242,39 @@ function renderNPDetailHTML(np) {
   const qBot = np.related_questions.botany || [];
   const qNat = np.related_questions.natprod || [];
   const qAll = [...qNat, ...qPharm, ...qBot];
-
   const panelKey = `np_${np.id}`;
   const isQOpen = state.openQuestionPanels.has(panelKey);
   const activeQTab = state.questionTabByPanel[panelKey] || "all";
-
-  let activeQIds = qAll;
-  if (activeQTab === "pharmacognosy") activeQIds = qPharm;
-  if (activeQTab === "botany") activeQIds = qBot;
-  if (activeQTab === "natprod") activeQIds = qNat;
+  const activeQIds = activeQTab === "pharmacognosy" ? qPharm : activeQTab === "botany" ? qBot : activeQTab === "natprod" ? qNat : qAll;
 
   return `
-    <div class="section-card">
-      <div class="detail-title-row" style="margin-bottom:6px;">
-        <h2 class="family-hero-title">${esc(np.name)}</h2>
-        ${np.name_ko ? `<span class="detail-latin">(${esc(np.name_ko)})</span>` : ""}
-      </div>
-      <div class="detail-meta-row" style="margin-bottom:14px;">
-        <span class="badge badge-natprod">⚗️ ${esc(np.category)}</span>
-        ${np.subcategory ? `<span class="badge badge-gray">${esc(np.subcategory)}</span>` : ""}
-        ${np.skeleton ? `<span class="badge badge-main">골격: ${esc(np.skeleton)}</span>` : ""}
-      </div>
+    <div class="section-card" data-hl-card="${esc(np.id)}">
+      <h2 class="family-hero-title" style="margin-bottom:4px;">${esc(np.name)} ${np.name_ko ? `<span class="family-hero-latin">(${esc(np.name_ko)})</span>` : ""}</h2>
+      <div style="font-size:12.5px;color:#64748b;margin-bottom:12px;">${[np.category, np.subcategory, np.skeleton].filter(Boolean).map(esc).join(" · ")}</div>
 
-      ${
-        np.structure_image
-          ? `<div class="np-struct-box">
-              <button type="button" class="np-rotate-btn" data-rotate-img>🔄 180°</button>
-              <img src="${esc(np.structure_image)}" alt="${esc(np.name)} 구조식" data-zoom-img="${esc(np.structure_image)}" />
-            </div>`
-          : ""
-      }
+      ${np.structure_image ? `<div class="np-struct-box"><button type="button" class="np-rotate-btn" data-rotate-img>🔄 180°</button><img src="${esc(np.structure_image)}" alt="${esc(np.name)}" data-zoom-img="${esc(np.structure_image)}" /></div>` : ""}
 
       ${
         np.linked_drug_ids.length
-          ? `<div class="drug-sub-block">
-              <div class="drug-sub-label"><span class="badge badge-pharm">연결된 생약</span> 클릭 시 우측 팝업으로 암기법·생규 확인 (${np.linked_drug_ids.length})</div>
-              <div class="chip-list">
-                ${np.linked_drug_ids
-                  .map((did) => {
-                    const d = state.drugsById[did];
-                    return d ? `<button class="link-chip drug-chip" data-jump-drug="${esc(d.id)}">🌿 ${esc(d.name_ko)} <span style="font-size:11px;opacity:0.75;">(${esc(d.family_name_ko)})</span></button>` : "";
-                  })
-                  .join("")}
-              </div>
-            </div>`
+          ? `<div class="compact-row"><div class="compact-row-label">연결 생약</div><div class="compact-row-body"><div class="chip-list">${np.linked_drug_ids.map((did) => { const d = state.drugsById[did]; return d ? `<button class="link-chip drug-chip" data-jump-drug="${esc(d.id)}">🌿 ${esc(d.name_ko)} (${esc(d.family_name_ko)})</button>` : ""; }).join("")}</div></div></div>`
           : ""
       }
 
-      ${np.pathway ? `<div class="drug-sub-block"><div class="spec-item" style="border-left-color:var(--natprod);"><div class="spec-item-cat" style="color:var(--natprod);">생합성 경로</div><div class="spec-item-body">${esc(np.pathway)}</div></div></div>` : ""}
-      ${np.source ? `<div class="drug-sub-block"><div class="spec-item" style="border-left-color:var(--botany);"><div class="spec-item-cat" style="color:var(--botany);">기원생약</div><div class="spec-item-body">${esc(np.source)}</div></div></div>` : ""}
-      ${np.activity ? `<div class="drug-sub-block"><div class="spec-item" style="border-left-color:var(--pharm);"><div class="spec-item-cat" style="color:var(--pharm);">약리작용 / 특징</div><div class="spec-item-body">${esc(np.activity)}</div></div></div>` : ""}
-      ${np.test ? `<div class="drug-sub-block"><div class="spec-item"><div class="spec-item-cat">확인시험 / 정색반응</div><div class="spec-item-body">${esc(np.test)}</div></div></div>` : ""}
+      <div class="compact-row">
+        <div class="compact-row-label">핵심 정리</div>
+        <div class="compact-row-body">
+          <table class="spec-table">
+            ${np.pathway ? `<tr><td class="spec-cat-cell">생합성</td><td class="spec-val-cell">${renderTextWithHL(np.id, np.pathway)}</td></tr>` : ""}
+            ${np.source ? `<tr><td class="spec-cat-cell">기원생약</td><td class="spec-val-cell">${renderTextWithHL(np.id, np.source)}</td></tr>` : ""}
+            ${np.activity ? `<tr><td class="spec-cat-cell">약리작용</td><td class="spec-val-cell">${renderTextWithHL(np.id, np.activity)}</td></tr>` : ""}
+            ${np.test ? `<tr><td class="spec-cat-cell">확인시험</td><td class="spec-val-cell">${renderTextWithHL(np.id, np.test)}</td></tr>` : ""}
+          </table>
+        </div>
+      </div>
 
       ${
         np.pdf_images && np.pdf_images.length
-          ? `<div class="drug-sub-block">
-              <div class="drug-sub-label"><span class="badge badge-gray">PDF 원본</span> 강의자료 원본 구조식 (클릭 확대)</div>
-              <div class="np-pdf-thumbs">
-                ${np.pdf_images
-                  .map(
-                    (pi) => `
-                  <div class="np-pdf-thumb" data-zoom-img="${esc(pi.image)}">
-                    <img src="${esc(pi.image)}" alt="PDF 구조식" loading="lazy" />
-                    <div class="np-pdf-cap">${esc(pi.chapter_title)} p.${esc(pi.page)}</div>
-                  </div>`
-                  )
-                  .join("")}
-              </div>
-            </div>`
+          ? `<div class="compact-row"><div class="compact-row-label">PDF 원본</div><div class="compact-row-body"><div class="np-pdf-thumbs">${np.pdf_images.map((pi) => `<div class="np-pdf-thumb" data-zoom-img="${esc(pi.image)}"><img src="${esc(pi.image)}" loading="lazy" /><div class="np-pdf-cap">${esc(pi.chapter_title)} p.${esc(pi.page)}</div></div>`).join("")}</div></div></div>`
           : ""
       }
 
@@ -1230,130 +1285,7 @@ function renderNPDetailHTML(np) {
                 <span>📝 연관 기출문제 ${qAll.length}문항 ${isQOpen ? "접기 ▴" : "꺼내보기 ▾"}</span>
                 <span class="q-collapse-counts">천연물 ${qNat.length} · 생약 ${qPharm.length} · 식물 ${qBot.length}</span>
               </button>
-              ${
-                isQOpen
-                  ? `<div class="q-collapse-body">
-                      <div class="q-tabs">
-                        <button class="q-tab-btn ${activeQTab === "all" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="all">전체 (${qAll.length})</button>
-                        <button class="q-tab-btn ${activeQTab === "natprod" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="natprod">천연물화학 (${qNat.length})</button>
-                        <button class="q-tab-btn ${activeQTab === "pharmacognosy" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="pharmacognosy">생약학 (${qPharm.length})</button>
-                        <button class="q-tab-btn ${activeQTab === "botany" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="botany">약용식물학 (${qBot.length})</button>
-                      </div>
-                      ${activeQIds.map((qid) => renderQuestionCardHTML(state.data.questions[qid])).join("")}
-                    </div>`
-                  : ""
-              }
-            </div>`
-          : ""
-      }
-    </div>
-  `;
-}
-
-function renderChemicalDetailHTML(chem) {
-  const qPharm = chem.related_questions.pharmacognosy;
-  const qBot = chem.related_questions.botany;
-  const qNat = chem.related_questions.natprod;
-  const qAll = [...qNat, ...qPharm, ...qBot];
-
-  const panelKey = `chem_${chem.id}`;
-  const isQOpen = state.openQuestionPanels.has(panelKey);
-  const activeQTab = state.questionTabByPanel[panelKey] || "all";
-
-  let activeQIds = qAll;
-  if (activeQTab === "pharmacognosy") activeQIds = qPharm;
-  if (activeQTab === "botany") activeQIds = qBot;
-  if (activeQTab === "natprod") activeQIds = qNat;
-
-  return `
-    <div class="section-card">
-      <div class="detail-title-row" style="margin-bottom:8px;">
-        <h2 class="family-hero-title">${esc(chem.name)}</h2>
-      </div>
-      <div class="detail-meta-row" style="margin-bottom:14px;">
-        <span class="badge badge-natprod">⚗️ ${esc(chem.class_raw || chem.class_group)}</span>
-      </div>
-
-      ${
-        chem.structure_images && chem.structure_images.length
-          ? `<div class="np-struct-box">
-              <button type="button" class="np-rotate-btn" data-rotate-img>🔄 180°</button>
-              <img src="${esc(chem.structure_images[0])}" alt="${esc(chem.name)} 구조식" data-zoom-img="${esc(chem.structure_images[0])}" />
-            </div>`
-          : ""
-      }
-
-      ${
-        chem.np_compound_ids && chem.np_compound_ids.length
-          ? `<div class="drug-sub-block">
-              <div class="drug-sub-label"><span class="badge badge-natprod">천연물 구조식 상세</span> 클릭 시 우측 팝업</div>
-              <div class="chip-list">
-                ${chem.np_compound_ids
-                  .map((nid) => {
-                    const np = state.npById[nid];
-                    return np ? `<button class="link-chip np-chip" data-jump-np="${esc(np.id)}">🖼️ ${esc(np.name)}</button>` : "";
-                  })
-                  .join("")}
-              </div>
-            </div>`
-          : ""
-      }
-
-      <div class="drug-sub-block">
-        <div class="drug-sub-label"><span class="badge badge-pharm">생약 연결</span> 클릭 시 우측 팝업으로 확인 (${chem.drug_ids.length})</div>
-        <div class="chip-list" style="margin-bottom:8px;">
-          ${chem.drug_ids
-            .map((did) => {
-              const d = state.drugsById[did];
-              if (!d) return "";
-              return `<button class="link-chip drug-chip" data-jump-drug="${esc(d.id)}">🌿 ${esc(d.name_ko)} <span style="font-size:11px;opacity:0.75;">(${esc(d.family_name_ko)})</span></button>`;
-            })
-            .join("")}
-        </div>
-        ${chem.drugs_raw ? `<div style="font-size:12px;color:#6b7280;">원문 표기: ${esc(chem.drugs_raw)}</div>` : ""}
-      </div>
-
-      ${
-        chem.test_method
-          ? `<div class="drug-sub-block">
-              <div class="spec-item">
-                <div class="spec-item-cat">확인시험 / 정색반응</div>
-                <div class="spec-item-body">${esc(chem.test_method)}</div>
-              </div>
-            </div>`
-          : ""
-      }
-      ${
-        chem.action
-          ? `<div class="drug-sub-block">
-              <div class="spec-item" style="border-left-color: var(--natprod);">
-                <div class="spec-item-cat" style="color: var(--natprod);">약리작용 / 특징</div>
-                <div class="spec-item-body">${esc(chem.action)}</div>
-              </div>
-            </div>`
-          : ""
-      }
-
-      ${
-        qAll.length > 0
-          ? `<div class="q-collapse-wrap">
-              <button class="q-collapse-trigger" data-toggle-qpanel="${esc(panelKey)}">
-                <span>📝 연관 기출문제 ${qAll.length}문항 ${isQOpen ? "접기 ▴" : "꺼내보기 ▾"}</span>
-                <span class="q-collapse-counts">천연물 ${qNat.length} · 생약 ${qPharm.length} · 식물 ${qBot.length}</span>
-              </button>
-              ${
-                isQOpen
-                  ? `<div class="q-collapse-body">
-                      <div class="q-tabs">
-                        <button class="q-tab-btn ${activeQTab === "all" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="all">전체 (${qAll.length})</button>
-                        <button class="q-tab-btn ${activeQTab === "natprod" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="natprod">천연물화학 (${qNat.length})</button>
-                        <button class="q-tab-btn ${activeQTab === "pharmacognosy" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="pharmacognosy">생약학 (${qPharm.length})</button>
-                        <button class="q-tab-btn ${activeQTab === "botany" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="botany">약용식물학 (${qBot.length})</button>
-                      </div>
-                      ${activeQIds.map((qid) => renderQuestionCardHTML(state.data.questions[qid])).join("")}
-                    </div>`
-                  : ""
-              }
+              ${isQOpen ? `<div class="q-collapse-body"><div class="q-tabs"><button class="q-tab-btn ${activeQTab === "all" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="all">전체 (${qAll.length})</button><button class="q-tab-btn ${activeQTab === "natprod" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="natprod">천연물 (${qNat.length})</button><button class="q-tab-btn ${activeQTab === "pharmacognosy" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="pharmacognosy">생약 (${qPharm.length})</button><button class="q-tab-btn ${activeQTab === "botany" ? "active" : ""}" data-qpanel="${esc(panelKey)}" data-qtab="botany">식물 (${qBot.length})</button></div>${activeQIds.map((qid) => renderQuestionCardHTML(state.data.questions[qid])).join("")}</div>` : ""}
             </div>`
           : ""
       }
@@ -1362,9 +1294,37 @@ function renderChemicalDetailHTML(chem) {
 }
 
 /* ===========================
-   VIEW 3: 과명만 암기 (독립 메뉴)
+   VIEW 4: 독립 암기 · 이론 (3개 서브탭 통합)
    =========================== */
-function renderFamilyOnlyView(container) {
+function renderStandaloneView(container) {
+  const s = state.data.stats;
+  const totalUnlinked = (s.unlinked_questions.pharmacognosy || 0) + (s.unlinked_questions.botany || 0) + (s.unlinked_questions.natprod || 0);
+
+  container.innerHTML = `
+    <div class="page-scroll">
+      <div class="standalone-subtabs">
+        <button class="subtab-btn ${state.standaloneSubtab === "family-only" ? "active" : ""}" data-subtab="family-only">🏷️ 과명만 암기 (${s.family_only_count})</button>
+        <button class="subtab-btn ${state.standaloneSubtab === "spec-general" ? "active" : ""}" data-subtab="spec-general">🧫 생규 일반 · 시액 (${s.spec_general_count})</button>
+        <button class="subtab-btn ${state.standaloneSubtab === "qbank" ? "active" : ""}" data-subtab="qbank">📝 독립 문제은행 (${totalUnlinked})</button>
+      </div>
+      <div id="standalone-body"></div>
+    </div>
+  `;
+
+  container.querySelectorAll("[data-subtab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.standaloneSubtab = btn.dataset.subtab;
+      render();
+    });
+  });
+
+  const body = document.getElementById("standalone-body");
+  if (state.standaloneSubtab === "family-only") renderFamilyOnlySub(body);
+  else if (state.standaloneSubtab === "spec-general") renderSpecGeneralSub(body);
+  else renderQbankSub(body);
+}
+
+function renderFamilyOnlySub(body) {
   const s = state.famOnlySearch.trim().toLowerCase();
   const items = state.data.standalone.family_only.filter((x) => {
     if (state.famOnlyFilter === "main" && !x.main_family_id) return false;
@@ -1372,211 +1332,99 @@ function renderFamilyOnlyView(container) {
     return true;
   });
 
-  container.innerHTML = `
-    <div class="page-scroll">
-      <div class="page-header">
-        <div>
-          <h2 class="page-title">🏷️ 생약 과명만 암기 (${items.length} / ${state.data.standalone.family_only.length})</h2>
-          <p class="page-sub">라틴 과명 ↔ 한글 과명 집중 암기장입니다. 메인 과는 바로 통합 도감으로 이동할 수 있습니다.</p>
-        </div>
-        <div class="pill-tabs">
-          <input type="text" id="fam-only-search" class="list-filter-input" style="width:220px;" placeholder="라틴명 · 한글 과명 검색..." value="${esc(state.famOnlySearch)}" />
-          <button class="pill-btn ${state.famOnlyFilter === "all" ? "active" : ""}" data-fof="all">전체</button>
-          <button class="pill-btn ${state.famOnlyFilter === "main" ? "active" : ""}" data-fof="main">메인 과 포함만</button>
-          <button class="pill-btn ${state.famOnlyMask ? "active" : ""}" id="toggle-fam-mask">한글 과명 가리기</button>
-        </div>
+  body.innerHTML = `
+    <div class="page-header">
+      <h2 class="page-title">과명만 암기 (${items.length})</h2>
+      <div class="pill-tabs">
+        <input type="text" id="fam-only-search" class="list-filter-input" style="width:200px;" placeholder="과명 검색..." value="${esc(state.famOnlySearch)}" />
+        <button class="pill-btn ${state.famOnlyFilter === "all" ? "active" : ""}" data-fof="all">전체</button>
+        <button class="pill-btn ${state.famOnlyFilter === "main" ? "active" : ""}" data-fof="main">메인 과만</button>
+        <button class="pill-btn ${state.famOnlyMask ? "active" : ""}" id="toggle-fam-mask">한글 가리기</button>
       </div>
-
-      <div class="grid-cards">
-        ${items
-          .map((item) => {
-            const fam = item.main_family_id ? state.familiesById[item.main_family_id] : null;
-            return `
-              <div class="flash-card" data-flash-card>
-                <div class="flash-front" style="font-family: ui-monospace, monospace;">${esc(item.latin)}</div>
-                <div class="flash-back ${state.famOnlyMask ? "masked" : ""}">
-                  <strong>${esc(item.ko)}</strong>
-                  ${fam && fam.family_mnemonic ? `<div style="margin-top:4px;font-size:12px;color:#92400e;">⭐ ${esc(fam.family_mnemonic)}</div>` : ""}
-                </div>
-                ${
-                  fam && fam.drug_ids.length
-                    ? `<div style="margin-top:8px;">
-                        <button class="q-answer-toggle" data-open-fam="${esc(fam.id)}">해당 과 도감 열기 →</button>
-                      </div>`
-                    : ""
-                }
-              </div>`;
-          })
-          .join("")}
-      </div>
+    </div>
+    <div class="grid-cards">
+      ${items
+        .map((item) => {
+          const fam = item.main_family_id ? state.familiesById[item.main_family_id] : null;
+          return `
+            <div class="flash-card" data-flash-card>
+              <div class="flash-front" style="font-family: ui-monospace, monospace;">${esc(item.latin)}</div>
+              <div class="flash-back ${state.famOnlyMask ? "masked" : ""}">
+                <strong>${esc(item.ko)}</strong>
+                ${fam && fam.family_mnemonic ? `<div style="margin-top:4px;font-size:11.5px;color:#92400e;">⭐ ${esc(fam.family_mnemonic)}</div>` : ""}
+              </div>
+              ${fam && fam.drug_ids.length ? `<div style="margin-top:8px;"><button class="q-answer-toggle" data-open-fam="${esc(fam.id)}">도감 열기 →</button></div>` : ""}
+            </div>`;
+        })
+        .join("")}
     </div>
   `;
 
   const searchEl = document.getElementById("fam-only-search");
-  searchEl.addEventListener("input", () => {
-    state.famOnlySearch = searchEl.value;
-    render();
-    const el = document.getElementById("fam-only-search");
-    if (el) {
-      el.focus();
-      el.setSelectionRange(el.value.length, el.value.length);
-    }
-  });
-
-  container.querySelectorAll("[data-fof]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.famOnlyFilter = btn.dataset.fof;
-      render();
-    });
-  });
-
-  document.getElementById("toggle-fam-mask").addEventListener("click", () => {
-    state.famOnlyMask = !state.famOnlyMask;
-    render();
-  });
-
-  container.querySelectorAll("[data-flash-card]").forEach((card) => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest("button")) return;
-      const b = card.querySelector(".flash-back");
-      if (b) b.classList.toggle("masked");
-    });
-  });
-
-  container.querySelectorAll("[data-open-fam]").forEach((btn) => {
-    btn.addEventListener("click", () => jumpToFamily(btn.dataset.openFam));
-  });
+  searchEl.addEventListener("input", () => { state.famOnlySearch = searchEl.value; render(); const el = document.getElementById("fam-only-search"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+  body.querySelectorAll("[data-fof]").forEach((btn) => btn.addEventListener("click", () => { state.famOnlyFilter = btn.dataset.fof; render(); }));
+  document.getElementById("toggle-fam-mask").addEventListener("click", () => { state.famOnlyMask = !state.famOnlyMask; render(); });
+  body.querySelectorAll("[data-flash-card]").forEach((c) => c.addEventListener("click", (e) => { if (!e.target.closest("button")) c.querySelector(".flash-back")?.classList.toggle("masked"); }));
+  body.querySelectorAll("[data-open-fam]").forEach((b) => b.addEventListener("click", () => jumpToFamily(b.dataset.openFam)));
 }
 
-/* ===========================
-   VIEW 4: 생규 일반 · 시액 정리
-   =========================== */
-function renderSpecGeneralView(container) {
+function renderSpecGeneralSub(body) {
   const s = state.specGenSearch.trim().toLowerCase();
-  const items = state.data.standalone.spec_general.filter((x) => {
-    if (!s) return true;
-    return `${x.front} ${x.back} ${x.source}`.toLowerCase().includes(s);
-  });
+  const items = state.data.standalone.spec_general.filter((x) => !s || `${x.front} ${x.back}`.toLowerCase().includes(s));
 
-  container.innerHTML = `
-    <div class="page-scroll">
-      <div class="page-header">
-        <div>
-          <h2 class="page-title">🧪 생약규격학 일반 개념 · 시액 (${items.length})</h2>
-          <p class="page-sub">개별 생약 1종에 묶이지 않는 공통 시험법, 시액, 정량·순도시험 일반 개념 모음입니다.</p>
-        </div>
-        <div class="pill-tabs">
-          <input type="text" id="spec-gen-search" class="list-filter-input" style="width:240px;" placeholder="시액 · 개념 검색..." value="${esc(state.specGenSearch)}" />
-          <button class="pill-btn ${state.specGenMask ? "active" : ""}" id="toggle-spec-mask">뒷면 가리기 (클릭 공개)</button>
-        </div>
+  body.innerHTML = `
+    <div class="page-header">
+      <h2 class="page-title">생규 일반 · 시액 (${items.length})</h2>
+      <div class="pill-tabs">
+        <input type="text" id="spec-gen-search" class="list-filter-input" style="width:220px;" placeholder="시액 · 개념 검색..." value="${esc(state.specGenSearch)}" />
+        <button class="pill-btn ${state.specGenMask ? "active" : ""}" id="toggle-spec-mask">뒷면 가리기</button>
       </div>
-
-      <div class="grid-cards">
-        ${items
-          .map(
-            (item) => `
-          <div class="flash-card" data-flash-card>
-            <div style="margin-bottom:6px;"><span class="badge badge-spec">${esc(item.source)}</span></div>
-            <div class="flash-front">${esc(item.front)}</div>
-            <div class="flash-back ${state.specGenMask ? "masked" : ""}">${esc(item.back)}</div>
-          </div>`
-          )
-          .join("")}
-      </div>
+    </div>
+    <div class="grid-cards">
+      ${items
+        .map(
+          (item) => `
+        <div class="flash-card" data-flash-card>
+          <div style="margin-bottom:5px;"><span class="badge badge-spec">${esc(item.source)}</span></div>
+          <div class="flash-front">${esc(item.front)}</div>
+          <div class="flash-back ${state.specGenMask ? "masked" : ""}">${esc(item.back)}</div>
+        </div>`
+        )
+        .join("")}
     </div>
   `;
 
   const searchEl = document.getElementById("spec-gen-search");
-  searchEl.addEventListener("input", () => {
-    state.specGenSearch = searchEl.value;
-    render();
-    const el = document.getElementById("spec-gen-search");
-    if (el) {
-      el.focus();
-      el.setSelectionRange(el.value.length, el.value.length);
-    }
-  });
-
-  document.getElementById("toggle-spec-mask").addEventListener("click", () => {
-    state.specGenMask = !state.specGenMask;
-    render();
-  });
-
-  container.querySelectorAll("[data-flash-card]").forEach((card) => {
-    card.addEventListener("click", () => {
-      const b = card.querySelector(".flash-back");
-      if (b) b.classList.toggle("masked");
-    });
-  });
+  searchEl.addEventListener("input", () => { state.specGenSearch = searchEl.value; render(); const el = document.getElementById("spec-gen-search"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+  document.getElementById("toggle-spec-mask").addEventListener("click", () => { state.specGenMask = !state.specGenMask; render(); });
+  body.querySelectorAll("[data-flash-card]").forEach((c) => c.addEventListener("click", () => c.querySelector(".flash-back")?.classList.toggle("masked")));
 }
 
-/* ===========================
-   VIEW 5: 독립 문제은행 (이론 + 전체 검색)
-   =========================== */
-function renderStandaloneQbankView(container) {
+function renderQbankSub(body) {
   const unlinked = state.data.standalone.unlinked_questions;
   const s = state.qbankSearch.trim().toLowerCase();
+  const qids = state.qbankTab === "all_questions" ? Object.keys(state.data.questions) : unlinked[state.qbankTab] || [];
+  const filtered = qids.map((id) => state.data.questions[id]).filter((q) => !s || `${q.front} ${q.back}`.toLowerCase().includes(s));
+  const displayed = filtered.slice(0, 120);
 
-  let qids = [];
-  if (state.qbankTab === "all_questions") {
-    qids = Object.keys(state.data.questions);
-  } else {
-    qids = unlinked[state.qbankTab] || [];
-  }
-
-  const filtered = qids
-    .map((id) => state.data.questions[id])
-    .filter((q) => {
-      if (!s) return true;
-      return `${q.front} ${q.back}`.toLowerCase().includes(s);
-    });
-
-  const displayed = filtered.slice(0, 150);
-
-  container.innerHTML = `
-    <div class="page-scroll">
-      <div class="page-header">
-        <div>
-          <h2 class="page-title">📝 독립 문제은행 (일반 이론 · 미연결 문항)</h2>
-          <p class="page-sub">특정 생약/성분과 1:1로 묶이지 않는 일반이론·생합성·선도화합물·형태학 문항입니다.</p>
-        </div>
-        <input type="text" id="qbank-search" class="list-filter-input" style="width:260px;" placeholder="문제 · 해설 키워드 검색..." value="${esc(state.qbankSearch)}" />
-      </div>
-
-      <div class="q-tabs">
-        <button class="q-tab-btn ${state.qbankTab === "natprod" ? "active" : ""}" data-qbt="natprod">천연물화학 이론 (${unlinked.natprod.length})</button>
-        <button class="q-tab-btn ${state.qbankTab === "botany" ? "active" : ""}" data-qbt="botany">약용식물학 이론 (${unlinked.botany.length})</button>
-        <button class="q-tab-btn ${state.qbankTab === "pharmacognosy" ? "active" : ""}" data-qbt="pharmacognosy">생약학 이론 (${unlinked.pharmacognosy.length})</button>
-        <button class="q-tab-btn ${state.qbankTab === "all_questions" ? "active" : ""}" data-qbt="all_questions">전체 3과목 문제 (${state.data.stats.total_questions})</button>
-      </div>
-
-      <div style="margin-bottom:10px;font-size:12px;color:#6b7280;">
-        표시 중: ${displayed.length} / ${filtered.length} 문항 ${filtered.length > 150 ? "(검색어로 좁혀 보세요)" : ""}
-      </div>
-
-      ${displayed.map((q) => renderQuestionCardHTML(q, true)).join("")}
+  body.innerHTML = `
+    <div class="page-header">
+      <h2 class="page-title">독립 문제은행 (${filtered.length}문항)</h2>
+      <input type="text" id="qbank-search" class="list-filter-input" style="width:240px;" placeholder="문제 · 해설 검색..." value="${esc(state.qbankSearch)}" />
     </div>
+    <div class="q-tabs">
+      <button class="q-tab-btn ${state.qbankTab === "natprod" ? "active" : ""}" data-qbt="natprod">천연물 이론 (${unlinked.natprod.length})</button>
+      <button class="q-tab-btn ${state.qbankTab === "botany" ? "active" : ""}" data-qbt="botany">식물학 이론 (${unlinked.botany.length})</button>
+      <button class="q-tab-btn ${state.qbankTab === "pharmacognosy" ? "active" : ""}" data-qbt="pharmacognosy">생약학 이론 (${unlinked.pharmacognosy.length})</button>
+      <button class="q-tab-btn ${state.qbankTab === "all_questions" ? "active" : ""}" data-qbt="all_questions">전체 3과목 (${state.data.stats.total_questions})</button>
+    </div>
+    ${displayed.map((q) => renderQuestionCardHTML(q, true)).join("")}
   `;
 
   const searchEl = document.getElementById("qbank-search");
-  searchEl.addEventListener("input", () => {
-    state.qbankSearch = searchEl.value;
-    render();
-    const el = document.getElementById("qbank-search");
-    if (el) {
-      el.focus();
-      el.setSelectionRange(el.value.length, el.value.length);
-    }
-  });
-
-  container.querySelectorAll("[data-qbt]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.qbankTab = btn.dataset.qbt;
-      render();
-    });
-  });
-
-  bindDetailInteractions(container);
+  searchEl.addEventListener("input", () => { state.qbankSearch = searchEl.value; render(); const el = document.getElementById("qbank-search"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+  body.querySelectorAll("[data-qbt]").forEach((b) => b.addEventListener("click", () => { state.qbankTab = b.dataset.qbt; render(); }));
+  bindDetailInteractions(body);
 }
 
 /* ===========================
@@ -1584,54 +1432,25 @@ function renderStandaloneQbankView(container) {
    =========================== */
 function renderQuestionCardHTML(q, showLinkedChips = false) {
   if (!q) return "";
-  const subjClass =
-    q.subject === "botany"
-      ? "badge-botany"
-      : q.subject === "natprod"
-      ? "badge-natprod"
-      : "badge-pharm";
-
-  const imgsHTML =
-    q.images && q.images.length
-      ? `<div class="q-images">
-          ${q.images
-            .map((fn) => `<img src="./media/${encodeURIComponent(fn)}" alt="문제 이미지" loading="lazy" data-zoom-img="./media/${encodeURIComponent(fn)}" />`)
-            .join("")}
-        </div>`
-      : "";
-
-  const linkedChipsHTML =
-    showLinkedChips && (q.linked_drug_ids.length || q.linked_chem_ids.length)
-      ? `<div class="chip-list" style="margin-top:8px;">
-          ${q.linked_drug_ids
-            .slice(0, 5)
-            .map((did) => {
-              const d = state.drugsById[did];
-              return d ? `<button class="link-chip drug-chip" style="padding:3px 8px;font-size:11px;" data-jump-drug="${esc(d.id)}">🌿 ${esc(d.name_ko)}</button>` : "";
-            })
-            .join("")}
-          ${q.linked_chem_ids
-            .slice(0, 4)
-            .map((cid) => {
-              const c = state.chemsById[cid];
-              return c ? `<button class="link-chip" style="padding:3px 8px;font-size:11px;" data-jump-chem="${esc(c.id)}">⚗️ ${esc(c.name)}</button>` : "";
-            })
-            .join("")}
-        </div>`
-      : "";
+  const subjClass = q.subject === "botany" ? "badge-botany" : q.subject === "natprod" ? "badge-natprod" : "badge-pharm";
+  const imgsHTML = q.images && q.images.length
+    ? `<div class="q-images">${q.images.map((fn) => `<img src="./media/${encodeURIComponent(fn)}" loading="lazy" data-zoom-img="./media/${encodeURIComponent(fn)}" />`).join("")}</div>`
+    : "";
+  const linkedHTML = showLinkedChips && (q.linked_drug_ids.length || q.linked_chem_ids.length)
+    ? `<div class="chip-list" style="margin-top:8px;">
+        ${q.linked_drug_ids.slice(0, 4).map((did) => { const d = state.drugsById[did]; return d ? `<button class="link-chip drug-chip" data-jump-drug="${esc(d.id)}">🌿 ${esc(d.name_ko)}</button>` : ""; }).join("")}
+        ${q.linked_chem_ids.slice(0, 3).map((cid) => { const c = state.chemsById[cid]; return c ? `<button class="link-chip" data-jump-chem="${esc(c.id)}">⚗️ ${esc(c.name)}</button>` : ""; }).join("")}
+      </div>`
+    : "";
 
   return `
     <div class="q-card">
-      <div class="q-card-top">
-        <span class="badge ${subjClass}">${esc(q.subject_label)}</span>
-      </div>
+      <span class="badge ${subjClass}">${esc(q.subject_label)}</span>
       <div class="q-front">${esc(q.front)}</div>
       ${imgsHTML}
-      <button class="q-answer-toggle" data-toggle-ans>
-        ${state.hideAnswers ? "정답 · 해설 보기" : "정답 · 해설 접기"}
-      </button>
+      <button class="q-answer-toggle" data-toggle-ans>${state.hideAnswers ? "정답 · 해설 보기" : "정답 · 해설 접기"}</button>
       <div class="q-back ${state.hideAnswers ? "hidden" : ""}">${esc(q.back)}</div>
-      ${linkedChipsHTML}
+      ${linkedHTML}
     </div>
   `;
 }
@@ -1639,6 +1458,31 @@ function renderQuestionCardHTML(q, showLinkedChips = false) {
 function bindDetailInteractions(container) {
   container.querySelectorAll("[data-reveal]").forEach((el) => {
     el.addEventListener("click", () => el.classList.toggle("revealed"));
+  });
+
+  container.querySelectorAll("[data-chk-drug]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const did = btn.dataset.chkDrug;
+      const slot = Number(btn.dataset.chkSlot);
+      const arr = state.user.checks[did] || [];
+      if (arr.includes(slot)) {
+        state.user.checks[did] = arr.filter((x) => x !== slot);
+        if (state.user.checks[did].length === 0) delete state.user.checks[did];
+      } else {
+        state.user.checks[did] = [...arr, slot];
+      }
+      saveUserState();
+      rerenderKeepingScroll();
+    });
+  });
+
+  container.querySelectorAll("[data-toggle-spec]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const did = btn.dataset.toggleSpec;
+      if (state.expandedSpecCards.has(did)) state.expandedSpecCards.delete(did);
+      else state.expandedSpecCards.add(did);
+      rerenderKeepingScroll();
+    });
   });
 
   container.querySelectorAll("[data-jump-drug]").forEach((btn) => {
@@ -1663,27 +1507,16 @@ function bindDetailInteractions(container) {
   container.querySelectorAll("[data-toggle-qpanel]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.dataset.toggleQpanel;
-      const scrollPane = document.getElementById("family-stream-pane") || container.querySelector(".detail-pane");
-      const savedScroll = scrollPane ? scrollPane.scrollTop : 0;
-      if (state.openQuestionPanels.has(key)) {
-        state.openQuestionPanels.delete(key);
-      } else {
-        state.openQuestionPanels.add(key);
-      }
-      render();
-      const newPane = document.getElementById("family-stream-pane") || container.querySelector(".detail-pane");
-      if (newPane) newPane.scrollTop = savedScroll;
+      if (state.openQuestionPanels.has(key)) state.openQuestionPanels.delete(key);
+      else state.openQuestionPanels.add(key);
+      rerenderKeepingScroll();
     });
   });
 
   container.querySelectorAll("[data-qpanel][data-qtab]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const scrollPane = document.getElementById("family-stream-pane") || container.querySelector(".detail-pane");
-      const savedScroll = scrollPane ? scrollPane.scrollTop : 0;
       state.questionTabByPanel[btn.dataset.qpanel] = btn.dataset.qtab;
-      render();
-      const newPane = document.getElementById("family-stream-pane") || container.querySelector(".detail-pane");
-      if (newPane) newPane.scrollTop = savedScroll;
+      rerenderKeepingScroll();
     });
   });
 
@@ -1702,6 +1535,5 @@ function bindDetailInteractions(container) {
 
 init().catch((err) => {
   console.error(err);
-  document.getElementById("view-container").innerHTML =
-    `<div class="loading-state">데이터 로딩 실패: ${esc(err.message)}</div>`;
+  document.getElementById("view-container").innerHTML = `<div class="loading-state">데이터 로딩 실패: ${esc(err.message)}</div>`;
 });
