@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>천연물화학 구조식 퀴즈 &amp; 골격별 총정리</title>
+  <link rel="stylesheet" href="styles.css?v=6" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon">⚗️</span>
+        <div>
+          <h1>천연물화학 마스터</h1>
+          <p class="subtitle">자료 기반 화학 구조식 퀴즈 · 골격/종류별 총정리 · PDF 원본 구조식 갤러리</p>
+        </div>
+      </div>
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="quiz">🧪 구조식 퀴즈</button>
+        <button class="nav-tab" data-tab="reference">📚 골격·종류별 총정리</button>
+        <button class="nav-tab" data-tab="gallery">🖼️ PDF 원본 구조식</button>
+        <button class="nav-tab" data-tab="overview">📝 총론·정색반응</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: QUIZ ==================== -->
+    <section id="tab-quiz" class="tab-panel active">
+      <div class="quiz-setup-card" id="quiz-setup">
+        <div class="setup-header">
+          <div>
+            <h2>화학 구조식 퀴즈 설정</h2>
+            <p class="muted">강의자료에 수록된 성분만 출제됩니다. (NIH PubChem 검증 구조식 + PDF 원본 비교 지원)</p>
+          </div>
+          <div class="wrong-badge-wrap">
+            <button id="btn-view-bookmarks" class="btn btn-star" disabled>
+              ⭐ 체크한 성분 개념 보기 (<span id="bookmark-count">0</span>)
+            </button>
+            <button id="btn-start-wrong" class="btn btn-warn" disabled>
+              🔁 오답노트 복습 (<span id="wrong-count">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <div class="setup-group">
+            <label class="group-label">1. 퀴즈 유형</label>
+            <div class="radio-cards" id="quiz-type-group">
+              <label class="radio-card selected">
+                <input type="radio" name="quizType" value="structure_to_name" checked />
+                <strong>구조식 → 성분명</strong>
+                <span>구조식을 보고 정확한 성분명 맞히기</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="quizType" value="structure_to_skeleton" />
+                <strong>구조식 → 골격/분류</strong>
+                <span>구조식을 보고 세부 골격·중분류 맞히기</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="quizType" value="structure_to_category" />
+                <strong>구조식 → 대분류</strong>
+                <span>Terpenoid, Steroid, Alkaloid 등 대분류</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="quizType" value="name_to_activity" />
+                <strong>성분명 → 기원·약리작용</strong>
+                <span>성분명과 구조식을 보고 효능·생약 맞히기</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <label class="group-label">2. 풀이 방식 &amp; 문제 수</label>
+            <div class="inline-controls">
+              <div class="seg-control" id="quiz-mode-group">
+                <button type="button" class="seg-btn active" data-mode="mc">4지선다 객관식</button>
+                <button type="button" class="seg-btn" data-mode="flashcard">플래시카드 (암기)</button>
+              </div>
+              <select id="quiz-count" class="select-input">
+                <option value="10">10문제</option>
+                <option value="20" selected>20문제</option>
+                <option value="30">30문제</option>
+                <option value="50">50문제</option>
+                <option value="999">선택 범위 전체</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <div class="group-label-row">
+            <label class="group-label">3. 출제 범위 선택 (대분류)</label>
+            <div class="mini-actions">
+              <button type="button" class="btn-link" id="btn-cat-all">전체 선택</button>
+              <button type="button" class="btn-link" id="btn-cat-none">전체 해제</button>
+            </div>
+          </div>
+          <div class="category-chips" id="quiz-category-chips"></div>
+        </div>
+
+        <div class="setup-footer">
+          <span class="pool-info">선택된 출제 후보: <strong id="pool-count">0</strong>개 성분</span>
+          <button id="btn-start-quiz" class="btn btn-primary btn-lg">퀴즈 시작하기 →</button>
+        </div>
+      </div>
+
+      <!-- Active Quiz Stage -->
+      <div class="quiz-stage hidden" id="quiz-stage">
+        <div class="quiz-topbar">
+          <button id="btn-quit-quiz" class="btn btn-ghost">← 설정으로</button>
+          <div class="progress-wrap">
+            <div class="progress-text">
+              <span id="q-progress-label">1 / 20</span>
+              <span id="q-score-label" class="score-pill">정답 0</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="q-progress-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="question-card">
+          <div class="q-header-row">
+            <div class="q-meta" id="q-meta"></div>
+            <button type="button" id="btn-q-bookmark" class="btn-bookmark" title="나중에 다시 볼 문제로 체크 (단축키 B)">
+              ☆ 체크
+            </button>
+          </div>
+          <h3 class="q-prompt" id="q-prompt"></h3>
+
+          <div class="structure-stage" id="q-structure-wrap">
+            <img id="q-structure-img" alt="화학 구조식" />
+            <div class="structure-top-tools">
+              <button type="button" id="btn-q-rotate" class="btn-rotate-mini" title="구조식 180° 회전 토글">🔄 180°</button>
+              <span class="structure-badge" id="q-structure-badge"></span>
+            </div>
+          </div>
+
+          <!-- Multiple Choice Options -->
+          <div class="options-grid" id="q-options"></div>
+
+          <!-- Flashcard Controls -->
+          <div class="flashcard-controls hidden" id="flashcard-controls">
+            <button id="btn-fc-reveal" class="btn btn-primary btn-lg">정답 및 해설 보기 (Space)</button>
+            <div class="fc-grade-btns hidden" id="fc-grade-btns">
+              <button id="btn-fc-wrong" class="btn btn-danger">😅 헷갈림 (오답노트 추가)</button>
+              <button id="btn-fc-right" class="btn btn-success">✅ 완벽 암기!</button>
+            </div>
+          </div>
+
+          <!-- Answer Explanation Panel -->
+          <div class="explanation-box hidden" id="q-explanation">
+            <div class="exp-header">
+              <div id="exp-verdict" class="exp-verdict"></div>
+              <button id="btn-next-q" class="btn btn-primary">다음 문제 →</button>
+            </div>
+            <div class="exp-grid" id="exp-details"></div>
+            <div class="note-box" id="exp-note-wrap">
+              <label for="exp-note-input">📝 내 메모 (자동 저장)</label>
+              <textarea id="exp-note-input" rows="2" placeholder="이 성분의 암기 팁, 기출 포인트, 헷갈리는 구조 특징 등을 적어두세요..."></textarea>
+            </div>
+            <div class="exp-pdf-wrap hidden" id="exp-pdf-wrap">
+              <h4>📄 강의자료 원본 PDF 구조식 비교</h4>
+              <div class="exp-pdf-thumbs" id="exp-pdf-thumbs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Result Summary -->
+      <div class="quiz-result hidden" id="quiz-result">
+        <div class="result-card">
+          <div class="result-score-circle" id="res-percent">0%</div>
+          <h2 id="res-title">퀴즈 완료!</h2>
+          <p id="res-subtitle" class="muted"></p>
+          <div class="result-actions">
+            <button id="btn-retry-wrong" class="btn btn-warn hidden">틀린 문제만 다시 풀기</button>
+            <button id="btn-back-setup" class="btn btn-primary">새 퀴즈 설정하기</button>
+          </div>
+          <div class="result-review-list" id="res-review-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: REFERENCE ==================== -->
+    <section id="tab-reference" class="tab-panel">
+      <div class="ref-toolbar">
+        <div class="search-box">
+          <input type="text" id="ref-search" placeholder="성분명(영문/한글), 골격, 기원생약, 약리작용, 확인시험 검색..." />
+        </div>
+        <div class="ref-actions">
+          <button type="button" id="btn-global-rotate" class="btn btn-star-filter active" title="구조식 이미지 180° 회전 전체 토글">
+            🔄 구조식 180° 회전 ON
+          </button>
+          <button type="button" id="btn-ref-bookmark-only" class="btn btn-star-filter">
+            ⭐ 체크만 보기 (<span id="ref-bookmark-count">0</span>)
+          </button>
+          <button type="button" id="btn-export-bookmarks" class="btn btn-ghost" title="체크한 성분과 메모를 JSON 파일로 저장하여 공유">
+            📤 체크·메모 내보내기
+          </button>
+          <button type="button" id="btn-import-bookmarks" class="btn btn-ghost" title="공유받은 체크·메모 파일 불러오기">
+            📥 체크·메모 불러오기
+          </button>
+          <input type="file" id="input-import-bookmarks" accept=".json,application/json" class="hidden" />
+          <div class="seg-control" id="ref-view-group">
+            <button type="button" class="seg-btn active" data-view="table">📋 골격별 표</button>
+            <button type="button" class="seg-btn" data-view="cards">🃏 구조식 카드</button>
+          </div>
+          <button type="button" class="btn btn-ghost" onclick="window.print()">🖨️ 인쇄 / PDF</button>
+        </div>
+      </div>
+
+      <div class="category-pills" id="ref-category-pills"></div>
+      <div class="ref-stats" id="ref-stats"></div>
+      <div id="ref-content"></div>
+    </section>
+
+    <!-- ==================== TAB 3: PDF GALLERY ==================== -->
+    <section id="tab-gallery" class="tab-panel">
+      <div class="ref-toolbar">
+        <div class="search-box">
+          <input type="text" id="gal-search" placeholder="슬라이드 제목, 장 이름, 페이지 번호 검색..." />
+        </div>
+        <select id="gal-chapter-select" class="select-input">
+          <option value="ALL">전체 장 (1장 ~ 13장)</option>
+        </select>
+      </div>
+      <div class="ref-stats" id="gal-stats"></div>
+      <div class="gallery-grid" id="gal-grid"></div>
+      <div class="load-more-wrap">
+        <button id="btn-gal-more" class="btn btn-ghost hidden">더 보기</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: OVERVIEW ==================== -->
+    <section id="tab-overview" class="tab-panel">
+      <div class="overview-grid">
+        <div class="ov-card">
+          <h3>🧬 3대 생합성 경로</h3>
+          <table class="clean-table">
+            <thead>
+              <tr><th>경로</th><th>출발물질 / 중간체</th><th>대표 천연물</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>MVA 경로</strong></td>
+                <td>Acetyl CoA → HMG CoA → Mevalonic acid → IPP / DAPP (C5)</td>
+                <td>Monoterpene(C10, GPP), Sesquiterpene(C15, FPP), Diterpene(C20, GGPP), Sesterterpene(C25, GFPP), Triterpene(C30, Squalene), Steroid, Carotenoid(C40)</td>
+              </tr>
+              <tr>
+                <td><strong>Acetate-Malonate 경로</strong></td>
+                <td>Acetyl CoA + Malonyl CoA → β-ketone쇄 / 분자내 aldol 축합</td>
+                <td>지방산(C16 팔미트산, C18 스테아르산), 방향족 Polyketide(Anthraquinone, Phloroglucinol)</td>
+              </tr>
+              <tr>
+                <td><strong>Shikimic acid 경로</strong></td>
+                <td>PEP + Erythrose → 5-Dehydroquinate → Shikimic acid → Phenylpropanoid (C6-C3)</td>
+                <td>Coumarin, Lignan, Lignin, Flavonoid(B환), Tannin(Gallic acid), Phe·Tyr·Trp</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ov-card">
+          <h3>🧪 정색반응 · 확인시험 총정리</h3>
+          <table class="clean-table">
+            <thead>
+              <tr><th>성분군</th><th>시약 / 반응명</th><th>결과 및 특징</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>알칼로이드</strong></td><td>Mayer / Dragendorff 시약</td><td>황백색~백색 침전 / 노란색~주황색 침전</td></tr>
+              <tr><td><strong>환원당</strong></td><td>Fehling 시약</td><td>적갈색 침전 (Sucrose·Trehalose는 음성)</td></tr>
+              <tr><td><strong>당류·배당체</strong></td><td>Molisch 반응</td><td>자색 환</td></tr>
+              <tr><td><strong>플라보노이드</strong></td><td>Mg + HCl (Shinoda)</td><td>적색~자적색</td></tr>
+              <tr><td><strong>페놀성·탄닌</strong></td><td>FeCl₃</td><td>가수분해형: 남회색 / 축합형: 암녹회색</td></tr>
+              <tr><td><strong>스테로이드·터페노이드·사포닌</strong></td><td>Liebermann-Burchard</td><td>Triterpenoid: 적·보라(유지) / Steroid: 청→녹색</td></tr>
+              <tr><td><strong>강심배당체</strong></td><td>Keller-Kiliani 반응</td><td>2-deoxysugar(digitoxose) 검출</td></tr>
+              <tr><td><strong>정유</strong></td><td>Picric acid 반응</td><td>결정 생성</td></tr>
+              <tr><td><strong>Tropane Alkaloid</strong></td><td>Vitali 반응</td><td>발연질산 처리 → 적자~자색</td></tr>
+              <tr><td><strong>Isoquinoline Alkaloid</strong></td><td>Marquis 반응</td><td>Formalin + H₂SO₄ → 황색 → 자색</td></tr>
+              <tr><td><strong>Ergot Alkaloid</strong></td><td>Ehrlich 반응</td><td>p-DMAB + FeCl₃ → 청색~진청색</td></tr>
+              <tr><td><strong>Cinchona Alkaloid</strong></td><td>Thalleioquin 반응</td><td>Br₂수 + 10% NH₃ → 녹색</td></tr>
+              <tr><td><strong>Anthraquinone</strong></td><td>Borntrager 반응</td><td>NaOH 알칼리 → 황적색~적색</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ov-card">
+          <h3>💊 선도화합물 → 개발 의약품</h3>
+          <table class="clean-table">
+            <thead>
+              <tr><th>천연 선도화합물</th><th>개발 의약품</th><th>약리작용</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Salicin</td><td>Aspirin</td><td>해열·진통</td></tr>
+              <tr><td>Khellin</td><td>Carbocromene</td><td>관상동맥 혈관확장</td></tr>
+              <tr><td>Dicoumarol</td><td>Warfarin potassium</td><td>혈액응고 저해</td></tr>
+              <tr><td>Morphine</td><td>Dextromethorphan</td><td>진통·진해</td></tr>
+              <tr><td>Physostigmine</td><td>Neostigmine methylsulfate</td><td>Cholinesterase 저해</td></tr>
+              <tr><td>Cocaine</td><td>Procaine</td><td>국소마취</td></tr>
+              <tr><td>Atropine</td><td>Homatropine</td><td>부교감신경 차단</td></tr>
+              <tr><td>l-Ephedrine</td><td>Methamphetamine</td><td>각성제</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ov-card">
+          <h3>💧 용매 극성 순서 &amp; 기기분석 요약</h3>
+          <p class="polarity-line">
+            석유에테르 &lt; Hexane &lt; 벤젠 &lt; 클로로포름 &lt; 메틸렌클로라이드 &lt; 에테르 &lt; 에틸아세테이트 &lt; 아세톤 &lt; 뷰탄올 &lt; 이소프로판올 &lt; 에탄올 &lt; 메탄올 &lt; 물
+          </p>
+          <ul class="ov-list">
+            <li><strong>원소분석</strong>: C, H, O, N 조성비(실험식) 및 분자량</li>
+            <li><strong>UV 스펙트럼</strong>: 미지 물질의 계열(공액 이중결합, 발색단) 파악</li>
+            <li><strong>IR 스펙트럼</strong>: 결합의 신축·굽힘 운동 → 작용기(관능기) 종류 확인</li>
+            <li><strong>질량 스펙트럼 (MS)</strong>: 분자의 정확한 분자량 및 단편 이온 확인</li>
+            <li><strong>NMR</strong>: 구조 중 모든 Proton/Carbon 환경 확인 (유기효과, 입체공간효과, 치환기효과, 수소결합)</li>
+            <li><strong>알칼로이드 아미노산 기원</strong>: Ornithine → Tropane / Lysine → Piperidine·Quinolizidine / Tyr → Isoquinoline(Morphine, Codeine) / Trp → Indole(Reserpine, Yohimbine, Quinine)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image & Compound Detail Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button id="modal-close" class="modal-close">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="data.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+</body>
+</html>
