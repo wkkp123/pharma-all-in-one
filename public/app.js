@@ -37,6 +37,7 @@ const state = {
 
   hideMnemonics: false,
   hideAnswers: true,
+  activeQuickPeek: null, // { kind: 'drug' | 'chem' | 'np', id }
 
   user: loadUserState(),
 };
@@ -181,14 +182,14 @@ function bindGlobalControls() {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
   });
 
-  // Check & Highlighter filters
+  // Check & Highlighter filters (works on BOTH 'drugs' AND 'chemicals' views!)
   document.querySelectorAll("[data-chk-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.chkFilter = btn.dataset.chkFilter;
       document.querySelectorAll("[data-chk-filter]").forEach((b) =>
         b.classList.toggle("active", b.dataset.chkFilter === state.chkFilter)
       );
-      if (state.currentView !== "drugs") {
+      if (state.currentView !== "drugs" && state.currentView !== "chemicals") {
         switchView("drugs");
       } else {
         render();
@@ -365,9 +366,17 @@ function applyHighlight(color) {
   if (!pendingSelection) return;
   const { cardId, text } = pendingSelection;
   const arr = state.user.highlights[cardId] || [];
-  const filtered = arr.filter((x) => x.text !== text);
-  filtered.push({ text, color });
-  state.user.highlights[cardId] = filtered;
+  // Split multi-line drags into clean per-line segments so highlights always match even across DOM elements
+  const segments = text
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 1);
+  let next = [...arr];
+  for (const seg of segments) {
+    next = next.filter((x) => x.text !== seg);
+    next.push({ text: seg, color });
+  }
+  state.user.highlights[cardId] = next;
   saveUserState();
   window.getSelection()?.removeAllRanges();
   hideHighlightToolbar();
@@ -378,8 +387,11 @@ function applyHighlight(color) {
 function eraseHighlight() {
   if (!pendingSelection) return;
   const { cardId, text } = pendingSelection;
+  const segments = text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   const arr = state.user.highlights[cardId] || [];
-  state.user.highlights[cardId] = arr.filter((x) => !x.text.includes(text) && !text.includes(x.text));
+  state.user.highlights[cardId] = arr.filter(
+    (x) => !segments.some((seg) => x.text.includes(seg) || seg.includes(x.text))
+  );
   if (state.user.highlights[cardId].length === 0) delete state.user.highlights[cardId];
   saveUserState();
   window.getSelection()?.removeAllRanges();
@@ -391,9 +403,23 @@ function eraseHighlight() {
 function rerenderKeepingScroll() {
   const pane = document.getElementById("family-stream-pane") || document.querySelector(".detail-pane");
   const saved = pane ? pane.scrollTop : 0;
+  const qpBody = document.getElementById("qp-body");
+  const savedQpScroll = qpBody ? qpBody.scrollTop : 0;
+
   render();
+
   const newPane = document.getElementById("family-stream-pane") || document.querySelector(".detail-pane");
   if (newPane) newPane.scrollTop = saved;
+
+  // Also refresh open Quick-Peek popup so highlights & checks update live inside popup!
+  if (state.activeQuickPeek && !document.getElementById("quick-peek").classList.contains("hidden")) {
+    const { kind, id } = state.activeQuickPeek;
+    if (kind === "chem") openQuickPeekChem(id);
+    else if (kind === "np") openQuickPeekNP(id);
+    else if (kind === "drug") openQuickPeekDrug(id);
+    const newQpBody = document.getElementById("qp-body");
+    if (newQpBody) newQpBody.scrollTop = savedQpScroll;
+  }
 }
 
 function openImageModal(src) {
@@ -402,6 +428,7 @@ function openImageModal(src) {
 }
 
 function closeQuickPeek() {
+  state.activeQuickPeek = null;
   document.getElementById("quick-peek").classList.add("hidden");
 }
 
@@ -461,9 +488,11 @@ function jumpToNP(npId) {
 function openQuickPeekChem(chemId) {
   const chem = state.chemsById[chemId];
   if (!chem) return;
-  // Pull first linked NP compound for structure, skeleton, pathway, and PDF thumbnails!
+  state.activeQuickPeek = { kind: "chem", id: chem.id };
   const linkedNp = (chem.np_compound_ids || []).map((id) => state.npById[id]).find(Boolean) || null;
   const structImg = (chem.structure_images && chem.structure_images[0]) || (linkedNp && linkedNp.structure_image) || "";
+  const hl = (txt) => renderTextWithHL(chem.id, txt);
+  const checks = state.user.checks[chem.id] || [];
 
   const qp = document.getElementById("quick-peek");
   const badge = document.getElementById("qp-badge");
@@ -481,7 +510,16 @@ function openQuickPeekChem(chemId) {
     jumpToChemical(chem.id);
   };
 
+  body.dataset.hlCard = chem.id;
   body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span style="font-size:11px;color:#64748b;">드래그해서 형광펜 표시 가능</span>
+      <div class="card-check-group">
+        <button class="card-chk-btn ${checks.includes(1) ? "on-1" : ""}" data-chk-item="${esc(chem.id)}" data-chk-slot="1">1</button>
+        <button class="card-chk-btn ${checks.includes(2) ? "on-2" : ""}" data-chk-item="${esc(chem.id)}" data-chk-slot="2">2</button>
+        <button class="card-chk-btn ${checks.includes(3) ? "on-3" : ""}" data-chk-item="${esc(chem.id)}" data-chk-slot="3">3</button>
+      </div>
+    </div>
     ${
       structImg
         ? `<div class="np-struct-box">
@@ -505,10 +543,10 @@ function openQuickPeekChem(chemId) {
 
     <div class="qp-section">
       <table class="spec-table">
-        ${linkedNp?.pathway ? `<tr><td class="spec-cat-cell">생합성</td><td class="spec-val-cell">${esc(linkedNp.pathway)}</td></tr>` : ""}
-        ${chem.test_method ? `<tr><td class="spec-cat-cell">확인시험</td><td class="spec-val-cell">${esc(chem.test_method)}</td></tr>` : ""}
-        ${chem.action ? `<tr><td class="spec-cat-cell">약리작용</td><td class="spec-val-cell">${esc(chem.action)}</td></tr>` : ""}
-        ${linkedNp?.activity && linkedNp.activity !== chem.action ? `<tr><td class="spec-cat-cell">천연물특징</td><td class="spec-val-cell">${esc(linkedNp.activity)}</td></tr>` : ""}
+        ${linkedNp?.pathway ? `<tr><td class="spec-cat-cell">생합성</td><td class="spec-val-cell">${hl(linkedNp.pathway)}</td></tr>` : ""}
+        ${chem.test_method ? `<tr><td class="spec-cat-cell">확인시험</td><td class="spec-val-cell">${hl(chem.test_method)}</td></tr>` : ""}
+        ${chem.action ? `<tr><td class="spec-cat-cell">약리작용</td><td class="spec-val-cell">${hl(chem.action)}</td></tr>` : ""}
+        ${linkedNp?.activity && linkedNp.activity !== chem.action ? `<tr><td class="spec-cat-cell">천연물특징</td><td class="spec-val-cell">${hl(linkedNp.activity)}</td></tr>` : ""}
       </table>
     </div>
 
@@ -539,6 +577,10 @@ function openQuickPeekChem(chemId) {
 function openQuickPeekNP(npId) {
   const np = state.npById[npId];
   if (!np) return;
+  state.activeQuickPeek = { kind: "np", id: np.id };
+  const hl = (txt) => renderTextWithHL(np.id, txt);
+  const checks = state.user.checks[np.id] || [];
+
   const qp = document.getElementById("quick-peek");
   const badge = document.getElementById("qp-badge");
   const title = document.getElementById("qp-title");
@@ -555,7 +597,16 @@ function openQuickPeekNP(npId) {
     jumpToNP(np.id);
   };
 
+  body.dataset.hlCard = np.id;
   body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span style="font-size:11px;color:#64748b;">드래그해서 형광펜 표시 가능</span>
+      <div class="card-check-group">
+        <button class="card-chk-btn ${checks.includes(1) ? "on-1" : ""}" data-chk-item="${esc(np.id)}" data-chk-slot="1">1</button>
+        <button class="card-chk-btn ${checks.includes(2) ? "on-2" : ""}" data-chk-item="${esc(np.id)}" data-chk-slot="2">2</button>
+        <button class="card-chk-btn ${checks.includes(3) ? "on-3" : ""}" data-chk-item="${esc(np.id)}" data-chk-slot="3">3</button>
+      </div>
+    </div>
     ${
       np.structure_image
         ? `<div class="np-struct-box">
@@ -583,10 +634,10 @@ function openQuickPeekNP(npId) {
 
     <div class="qp-section">
       <table class="spec-table">
-        ${np.pathway ? `<tr><td class="spec-cat-cell">생합성</td><td class="spec-val-cell">${esc(np.pathway)}</td></tr>` : ""}
-        ${np.source ? `<tr><td class="spec-cat-cell">기원생약</td><td class="spec-val-cell">${esc(np.source)}</td></tr>` : ""}
-        ${np.activity ? `<tr><td class="spec-cat-cell">약리작용</td><td class="spec-val-cell">${esc(np.activity)}</td></tr>` : ""}
-        ${np.test ? `<tr><td class="spec-cat-cell">확인시험</td><td class="spec-val-cell">${esc(np.test)}</td></tr>` : ""}
+        ${np.pathway ? `<tr><td class="spec-cat-cell">생합성</td><td class="spec-val-cell">${hl(np.pathway)}</td></tr>` : ""}
+        ${np.source ? `<tr><td class="spec-cat-cell">기원생약</td><td class="spec-val-cell">${hl(np.source)}</td></tr>` : ""}
+        ${np.activity ? `<tr><td class="spec-cat-cell">약리작용</td><td class="spec-val-cell">${hl(np.activity)}</td></tr>` : ""}
+        ${np.test ? `<tr><td class="spec-cat-cell">확인시험</td><td class="spec-val-cell">${hl(np.test)}</td></tr>` : ""}
       </table>
     </div>
 
@@ -617,6 +668,10 @@ function openQuickPeekNP(npId) {
 function openQuickPeekDrug(drugId) {
   const drug = state.drugsById[drugId];
   if (!drug) return;
+  state.activeQuickPeek = { kind: "drug", id: drug.id };
+  const hl = (txt) => renderTextWithHL(drug.id, txt);
+  const checks = state.user.checks[drug.id] || [];
+
   const qp = document.getElementById("quick-peek");
   const badge = document.getElementById("qp-badge");
   const title = document.getElementById("qp-title");
@@ -635,16 +690,25 @@ function openQuickPeekDrug(drugId) {
     jumpToDrug(drug.id);
   };
 
+  body.dataset.hlCard = drug.id;
   body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span style="font-size:11px;color:#64748b;">드래그해서 형광펜 표시 가능</span>
+      <div class="card-check-group">
+        <button class="card-chk-btn ${checks.includes(1) ? "on-1" : ""}" data-chk-item="${esc(drug.id)}" data-chk-slot="1">1</button>
+        <button class="card-chk-btn ${checks.includes(2) ? "on-2" : ""}" data-chk-item="${esc(drug.id)}" data-chk-slot="2">2</button>
+        <button class="card-chk-btn ${checks.includes(3) ? "on-3" : ""}" data-chk-item="${esc(drug.id)}" data-chk-slot="3">3</button>
+      </div>
+    </div>
     <div class="mnemonic-hero">
       <div class="mnemonic-grid" style="grid-template-columns:1fr;">
         <div class="mnemonic-box">
-          <div class="mnemonic-target">🌿 식물학 · <strong>${esc(drug.family_name_ko)}</strong> ${drug.family_name_latin ? `<span class="mnemonic-target-en">(${esc(drug.family_name_latin)})</span>` : ""}</div>
-          <div class="mnemonic-text ${blurCls}" data-reveal>${esc(drug.main_mnemonics.botany || "—")}</div>
+          <div class="mnemonic-target">🌿 식물학 · <strong>${hl(drug.family_name_ko)}</strong> ${drug.family_name_latin ? `<span class="mnemonic-target-en">(${hl(drug.family_name_latin)})</span>` : ""}</div>
+          <div class="mnemonic-text ${blurCls}" data-reveal>${hl(drug.main_mnemonics.botany || "—")}</div>
         </div>
         <div class="mnemonic-box">
-          <div class="mnemonic-target">💊 생약학 · <strong>${esc(drug.name_ko)}</strong> ${drug.latin_name ? `<span class="mnemonic-target-en">(${esc(drug.latin_name)})</span>` : ""}</div>
-          <div class="mnemonic-text ${blurCls}" data-reveal>${esc(drug.main_mnemonics.pharmacognosy || "—")}</div>
+          <div class="mnemonic-target">💊 생약학 · <strong>${hl(drug.name_ko)}</strong> ${drug.latin_name ? `<span class="mnemonic-target-en">(${hl(drug.latin_name)})</span>` : ""}</div>
+          <div class="mnemonic-text ${blurCls}" data-reveal>${hl(drug.main_mnemonics.pharmacognosy || "—")}</div>
         </div>
       </div>
     </div>
@@ -653,7 +717,7 @@ function openQuickPeekDrug(drugId) {
       drug.origin_plants.length
         ? `<div class="qp-section">
             <div class="qp-section-title">🌱 기원식물</div>
-            ${drug.origin_plants.map((o) => `<div class="origin-inline">${esc(o.plant_name)}<span>${esc(o.detail)}</span></div>`).join("")}
+            ${drug.origin_plants.map((o) => `<div class="origin-inline">${hl(o.plant_name)}<span>${hl(o.detail)}</span></div>`).join("")}
           </div>`
         : ""
     }
@@ -675,7 +739,7 @@ function openQuickPeekDrug(drugId) {
         : ""
     }
 
-    ${renderSpecTableHTML(drug, null, true)}
+    ${renderSpecTableHTML(drug, drug.id, true)}
   `;
 
   qp.classList.remove("hidden");
@@ -683,6 +747,9 @@ function openQuickPeekDrug(drugId) {
 }
 
 function bindQuickPeekBody(body) {
+  body.querySelectorAll("[data-chk-item]").forEach((btn) => {
+    btn.addEventListener("click", () => toggleItemCheck(btn.dataset.chkItem, Number(btn.dataset.chkSlot)));
+  });
   body.querySelectorAll("[data-peek-drug]").forEach((btn) => {
     btn.addEventListener("click", () => openQuickPeekDrug(btn.dataset.peekDrug));
   });
@@ -704,6 +771,29 @@ function bindQuickPeekBody(body) {
   body.querySelectorAll("[data-reveal]").forEach((el) => {
     el.addEventListener("click", () => el.classList.toggle("revealed"));
   });
+}
+
+function toggleItemCheck(itemId, slot) {
+  const arr = state.user.checks[itemId] || [];
+  if (arr.includes(slot)) {
+    state.user.checks[itemId] = arr.filter((x) => x !== slot);
+    if (state.user.checks[itemId].length === 0) delete state.user.checks[itemId];
+  } else {
+    state.user.checks[itemId] = [...arr, slot];
+  }
+  saveUserState();
+  rerenderKeepingScroll();
+}
+
+function itemMatchesUserFilter(itemId) {
+  if (state.chkFilter === "all") return true;
+  if (state.chkFilter === "hl") {
+    const hls = state.user.highlights[itemId];
+    return Boolean(hls && hls.length > 0);
+  }
+  const slot = Number(state.chkFilter);
+  const arr = state.user.checks[itemId] || [];
+  return arr.includes(slot);
 }
 
 /* ===========================
@@ -992,9 +1082,9 @@ function renderDrugCardHTML(drug) {
     <article class="drug-stream-card" id="card-${esc(drug.id)}" data-hl-card="${esc(drug.id)}">
       <div class="drug-card-header">
         <div class="detail-title-row">
-          <h3 class="drug-card-title">${esc(drug.name_ko)}</h3>
-          ${drug.latin_name ? `<span class="detail-latin">${esc(drug.latin_name)}</span>` : ""}
-          ${aliasesExtra.length ? `<span class="alias-inline">· ${esc(aliasesExtra.join(", "))}</span>` : ""}
+          <h3 class="drug-card-title">${hl(drug.name_ko)}</h3>
+          ${drug.latin_name ? `<span class="detail-latin">${hl(drug.latin_name)}</span>` : ""}
+          ${aliasesExtra.length ? `<span class="alias-inline">· ${hl(aliasesExtra.join(", "))}</span>` : ""}
         </div>
 
         <div class="card-check-group" title="체크 1(중요) · 2(헷갈림) · 3(직전암기)">
@@ -1009,15 +1099,15 @@ function renderDrugCardHTML(drug) {
         <div class="mnemonic-grid">
           <div class="mnemonic-box">
             <div class="mnemonic-target">
-              🌿 식물학 · <strong>${esc(drug.family_name_ko)}</strong>
-              ${drug.family_name_latin ? `<span class="mnemonic-target-en">(${esc(drug.family_name_latin)})</span>` : ""}
+              🌿 식물학 · <strong>${hl(drug.family_name_ko)}</strong>
+              ${drug.family_name_latin ? `<span class="mnemonic-target-en">(${hl(drug.family_name_latin)})</span>` : ""}
             </div>
             <div class="mnemonic-text ${blurCls}" data-reveal>${hl(drug.main_mnemonics.botany || "—")}</div>
           </div>
           <div class="mnemonic-box">
             <div class="mnemonic-target">
-              💊 생약학 · <strong>${esc(drug.name_ko)}</strong>
-              ${drug.latin_name ? `<span class="mnemonic-target-en">(${esc(drug.latin_name)})</span>` : ""}
+              💊 생약학 · <strong>${hl(drug.name_ko)}</strong>
+              ${drug.latin_name ? `<span class="mnemonic-target-en">(${hl(drug.latin_name)})</span>` : ""}
             </div>
             <div class="mnemonic-text ${blurCls}" data-reveal>${hl(drug.main_mnemonics.pharmacognosy || "—")}</div>
           </div>
@@ -1106,10 +1196,11 @@ function renderChemicalsView(container) {
     const cats = ["all", ...Array.from(new Set(allNPs.map((x) => x.category).filter(Boolean)))];
     const filtered = allNPs.filter((np) => {
       if (state.npFilterCat !== "all" && np.category !== state.npFilterCat) return false;
+      if (!itemMatchesUserFilter(np.id)) return false;
       if (cSearch) return `${np.name} ${np.name_ko} ${np.category} ${np.skeleton} ${np.source} ${np.activity}`.toLowerCase().includes(cSearch);
       return true;
     });
-    const selected = state.npById[state.selectedNpId] || filtered[0];
+    const selected = filtered.find((x) => x.id === state.selectedNpId) || filtered[0];
 
     container.innerHTML = `
       <div class="split-view">
@@ -1155,10 +1246,11 @@ function renderChemicalsView(container) {
   const groups = ["all", ...Array.from(new Set(state.data.chemicals.map((c) => c.class_group)))];
   const filtered = state.data.chemicals.filter((c) => {
     if (state.chemFilterGroup !== "all" && c.class_group !== state.chemFilterGroup) return false;
+    if (!itemMatchesUserFilter(c.id)) return false;
     if (cSearch) return `${c.name} ${c.class_raw} ${c.drugs_raw} ${c.action}`.toLowerCase().includes(cSearch);
     return true;
   });
-  const selected = state.chemsById[state.selectedChemId] || filtered[0];
+  const selected = filtered.find((x) => x.id === state.selectedChemId) || filtered[0];
 
   container.innerHTML = `
     <div class="split-view">
@@ -1218,6 +1310,8 @@ function bindChemHubCommon(container) {
 function renderChemicalDetailHTML(chem) {
   const linkedNp = (chem.np_compound_ids || []).map((id) => state.npById[id]).find(Boolean) || null;
   const structImg = (chem.structure_images && chem.structure_images[0]) || (linkedNp && linkedNp.structure_image) || "";
+  const checks = state.user.checks[chem.id] || [];
+  const hl = (txt) => renderTextWithHL(chem.id, txt);
   const qPharm = chem.related_questions.pharmacognosy;
   const qBot = chem.related_questions.botany;
   const qNat = chem.related_questions.natprod;
@@ -1229,8 +1323,15 @@ function renderChemicalDetailHTML(chem) {
 
   return `
     <div class="section-card" data-hl-card="${esc(chem.id)}">
-      <h2 class="family-hero-title" style="margin-bottom:4px;">${esc(chem.name)}</h2>
-      <div style="font-size:12.5px;color:#64748b;margin-bottom:12px;">${esc(chem.class_raw || chem.class_group)}${linkedNp?.skeleton ? ` · 골격: ${esc(linkedNp.skeleton)}` : ""}</div>
+      <div class="drug-card-header" style="margin-bottom:6px;">
+        <h2 class="family-hero-title">${hl(chem.name)}</h2>
+        <div class="card-check-group" title="체크 1(중요) · 2(헷갈림) · 3(직전암기)">
+          <button class="card-chk-btn ${checks.includes(1) ? "on-1" : ""}" data-chk-drug="${esc(chem.id)}" data-chk-slot="1">1</button>
+          <button class="card-chk-btn ${checks.includes(2) ? "on-2" : ""}" data-chk-drug="${esc(chem.id)}" data-chk-slot="2">2</button>
+          <button class="card-chk-btn ${checks.includes(3) ? "on-3" : ""}" data-chk-drug="${esc(chem.id)}" data-chk-slot="3">3</button>
+        </div>
+      </div>
+      <div style="font-size:12.5px;color:#64748b;margin-bottom:12px;">${hl(chem.class_raw || chem.class_group)}${linkedNp?.skeleton ? ` · 골격: ${hl(linkedNp.skeleton)}` : ""}</div>
 
       ${structImg ? `<div class="np-struct-box"><button type="button" class="np-rotate-btn" data-rotate-img>🔄 180°</button><img src="${esc(structImg)}" alt="${esc(chem.name)}" data-zoom-img="${esc(structImg)}" /></div>` : ""}
 
@@ -1276,6 +1377,8 @@ function renderChemicalDetailHTML(chem) {
 }
 
 function renderNPDetailHTML(np) {
+  const checks = state.user.checks[np.id] || [];
+  const hl = (txt) => renderTextWithHL(np.id, txt);
   const qPharm = np.related_questions.pharmacognosy || [];
   const qBot = np.related_questions.botany || [];
   const qNat = np.related_questions.natprod || [];
@@ -1287,8 +1390,15 @@ function renderNPDetailHTML(np) {
 
   return `
     <div class="section-card" data-hl-card="${esc(np.id)}">
-      <h2 class="family-hero-title" style="margin-bottom:4px;">${esc(np.name)} ${np.name_ko ? `<span class="family-hero-latin">(${esc(np.name_ko)})</span>` : ""}</h2>
-      <div style="font-size:12.5px;color:#64748b;margin-bottom:12px;">${[np.category, np.subcategory, np.skeleton].filter(Boolean).map(esc).join(" · ")}</div>
+      <div class="drug-card-header" style="margin-bottom:6px;">
+        <h2 class="family-hero-title">${hl(np.name)} ${np.name_ko ? `<span class="family-hero-latin">(${hl(np.name_ko)})</span>` : ""}</h2>
+        <div class="card-check-group" title="체크 1(중요) · 2(헷갈림) · 3(직전암기)">
+          <button class="card-chk-btn ${checks.includes(1) ? "on-1" : ""}" data-chk-drug="${esc(np.id)}" data-chk-slot="1">1</button>
+          <button class="card-chk-btn ${checks.includes(2) ? "on-2" : ""}" data-chk-drug="${esc(np.id)}" data-chk-slot="2">2</button>
+          <button class="card-chk-btn ${checks.includes(3) ? "on-3" : ""}" data-chk-drug="${esc(np.id)}" data-chk-slot="3">3</button>
+        </div>
+      </div>
+      <div style="font-size:12.5px;color:#64748b;margin-bottom:12px;">${[np.category, np.subcategory, np.skeleton].filter(Boolean).map(hl).join(" · ")}</div>
 
       ${np.structure_image ? `<div class="np-struct-box"><button type="button" class="np-rotate-btn" data-rotate-img>🔄 180°</button><img src="${esc(np.structure_image)}" alt="${esc(np.name)}" data-zoom-img="${esc(np.structure_image)}" /></div>` : ""}
 
@@ -1482,12 +1592,12 @@ function renderQuestionCardHTML(q, showLinkedChips = false) {
     : "";
 
   return `
-    <div class="q-card">
+    <div class="q-card" data-hl-card="${esc(q.id)}">
       <span class="badge ${subjClass}">${esc(q.subject_label)}</span>
-      <div class="q-front">${esc(q.front)}</div>
+      <div class="q-front">${renderTextWithHL(q.id, q.front)}</div>
       ${imgsHTML}
       <button class="q-answer-toggle" data-toggle-ans>${state.hideAnswers ? "정답 · 해설 보기" : "정답 · 해설 접기"}</button>
-      <div class="q-back ${state.hideAnswers ? "hidden" : ""}">${esc(q.back)}</div>
+      <div class="q-back ${state.hideAnswers ? "hidden" : ""}">${renderTextWithHL(q.id, q.back)}</div>
       ${linkedHTML}
     </div>
   `;
