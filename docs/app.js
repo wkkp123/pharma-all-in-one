@@ -170,6 +170,20 @@ function showToast(msg) {
   el._t = setTimeout(() => el.classList.add("hidden"), 2200);
 }
 
+function bindKoreanSafeSearch(el, onCommit) {
+  if (!el) return;
+  let composing = false;
+  el.addEventListener("compositionstart", () => { composing = true; });
+  el.addEventListener("compositionend", () => {
+    composing = false;
+    onCommit(el.value);
+  });
+  el.addEventListener("input", (e) => {
+    if (composing || e.isComposing) return;
+    onCommit(el.value);
+  });
+}
+
 function esc(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -1113,8 +1127,8 @@ function renderDrugsView(container) {
   `;
 
   const searchEl = document.getElementById("drug-list-search");
-  searchEl.addEventListener("input", () => {
-    state.drugSearch = searchEl.value;
+  bindKoreanSafeSearch(searchEl, (val) => {
+    state.drugSearch = val;
     render();
     const el = document.getElementById("drug-list-search");
     if (el) {
@@ -1449,14 +1463,12 @@ function bindChemHubCommon(container) {
     btn.addEventListener("click", () => { state.chemHubMode = btn.dataset.chmode; render(); });
   });
   const searchEl = document.getElementById("chem-list-search");
-  if (searchEl) {
-    searchEl.addEventListener("input", () => {
-      state.chemSearch = searchEl.value;
-      render();
-      const el = document.getElementById("chem-list-search");
-      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-    });
-  }
+  bindKoreanSafeSearch(searchEl, (val) => {
+    state.chemSearch = val;
+    render();
+    const el = document.getElementById("chem-list-search");
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  });
 }
 
 function renderChemicalDetailHTML(chem) {
@@ -1663,7 +1675,12 @@ function renderFamilyOnlySub(body) {
   `;
 
   const searchEl = document.getElementById("fam-only-search");
-  searchEl.addEventListener("input", () => { state.famOnlySearch = searchEl.value; render(); const el = document.getElementById("fam-only-search"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+  bindKoreanSafeSearch(searchEl, (val) => {
+    state.famOnlySearch = val;
+    render();
+    const el = document.getElementById("fam-only-search");
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  });
   body.querySelectorAll("[data-fof]").forEach((btn) => btn.addEventListener("click", () => { state.famOnlyFilter = btn.dataset.fof; render(); }));
   document.getElementById("toggle-fam-mask").addEventListener("click", () => { state.famOnlyMask = !state.famOnlyMask; render(); });
   body.querySelectorAll("[data-flash-card]").forEach((c) => c.addEventListener("click", (e) => { if (!e.target.closest("button")) c.querySelector(".flash-back")?.classList.toggle("masked"); }));
@@ -1697,7 +1714,12 @@ function renderSpecGeneralSub(body) {
   `;
 
   const searchEl = document.getElementById("spec-gen-search");
-  searchEl.addEventListener("input", () => { state.specGenSearch = searchEl.value; render(); const el = document.getElementById("spec-gen-search"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+  bindKoreanSafeSearch(searchEl, (val) => {
+    state.specGenSearch = val;
+    render();
+    const el = document.getElementById("spec-gen-search");
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  });
   document.getElementById("toggle-spec-mask").addEventListener("click", () => { state.specGenMask = !state.specGenMask; render(); });
   body.querySelectorAll("[data-flash-card]").forEach((c) => c.addEventListener("click", () => c.querySelector(".flash-back")?.classList.toggle("masked")));
 }
@@ -1724,7 +1746,12 @@ function renderQbankSub(body) {
   `;
 
   const searchEl = document.getElementById("qbank-search");
-  searchEl.addEventListener("input", () => { state.qbankSearch = searchEl.value; render(); const el = document.getElementById("qbank-search"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+  bindKoreanSafeSearch(searchEl, (val) => {
+    state.qbankSearch = val;
+    render();
+    const el = document.getElementById("qbank-search");
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  });
   body.querySelectorAll("[data-qbt]").forEach((b) => b.addEventListener("click", () => { state.qbankTab = b.dataset.qbt; render(); }));
   bindDetailInteractions(body);
 }
