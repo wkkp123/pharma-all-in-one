@@ -334,7 +334,7 @@ function bindGlobalControls() {
       document.querySelectorAll("[data-chk-filter]").forEach((b) =>
         b.classList.toggle("active", b.dataset.chkFilter === state.chkFilter)
       );
-      if (state.currentView !== "drugs" && state.currentView !== "chemicals") {
+      if (state.currentView !== "drugs" && state.currentView !== "chemicals" && state.currentView !== "standalone") {
         switchView("drugs");
       } else {
         render();
@@ -1615,9 +1615,9 @@ function renderStandaloneView(container) {
   container.innerHTML = `
     <div class="page-scroll">
       <div class="standalone-subtabs">
+        <button class="subtab-btn ${state.standaloneSubtab === "qbank" ? "active" : ""}" data-subtab="qbank">📝 독립 개념 · 문제은행 (${totalUnlinked})</button>
         <button class="subtab-btn ${state.standaloneSubtab === "family-only" ? "active" : ""}" data-subtab="family-only">🏷️ 과명만 암기 (${s.family_only_count})</button>
         <button class="subtab-btn ${state.standaloneSubtab === "spec-general" ? "active" : ""}" data-subtab="spec-general">🧫 생규 일반 · 시액 (${s.spec_general_count})</button>
-        <button class="subtab-btn ${state.standaloneSubtab === "qbank" ? "active" : ""}" data-subtab="qbank">📝 독립 문제은행 (${totalUnlinked})</button>
       </div>
       <div id="standalone-body"></div>
     </div>
@@ -1726,25 +1726,121 @@ function renderSpecGeneralSub(body) {
 
 function renderQbankSub(body) {
   const unlinked = state.data.standalone.unlinked_questions;
+  const conceptCards = state.data.standalone.concept_cards || [];
   const s = state.qbankSearch.trim().toLowerCase();
-  const qids = state.qbankTab === "all_questions" ? Object.keys(state.data.questions) : unlinked[state.qbankTab] || [];
-  const filtered = qids.map((id) => state.data.questions[id]).filter((q) => !s || `${q.front} ${q.back}`.toLowerCase().includes(s));
-  const displayed = filtered.slice(0, 120);
+  const totalUnlinked = (unlinked.natprod?.length || 0) + (unlinked.botany?.length || 0) + (unlinked.pharmacognosy?.length || 0);
+
+  if (state.qbankTab === "all_questions") {
+    const filtered = Object.values(state.data.questions).filter((q) => !s || `${q.front} ${q.back}`.toLowerCase().includes(s));
+    const displayed = filtered.slice(0, 120);
+    body.innerHTML = `
+      <div class="page-header">
+        <h2 class="page-title">전체 3과목 문제 검색 (${filtered.length}문항)</h2>
+        <input type="text" id="qbank-search" class="list-filter-input" style="width:240px;" placeholder="문제 · 해설 검색..." value="${esc(state.qbankSearch)}" />
+      </div>
+      <div class="q-tabs">
+        <button class="q-tab-btn" data-qbt="all_concepts">독립 개념 전체 (${totalUnlinked})</button>
+        <button class="q-tab-btn" data-qbt="natprod">천연물 총론 (${unlinked.natprod.length})</button>
+        <button class="q-tab-btn" data-qbt="botany">식물학 총론 (${unlinked.botany.length})</button>
+        <button class="q-tab-btn" data-qbt="pharmacognosy">생약학 총론 (${unlinked.pharmacognosy.length})</button>
+        <button class="q-tab-btn active" data-qbt="all_questions">전체 3과목 검색 (${state.data.stats.total_questions})</button>
+      </div>
+      ${displayed.map((q) => renderQuestionCardHTML(q, true)).join("")}
+    `;
+    bindQbankControls(body);
+    return;
+  }
+
+  const activeSubj = ["natprod", "botany", "pharmacognosy"].includes(state.qbankTab) ? state.qbankTab : "all_concepts";
+  const filteredCards = conceptCards.filter((c) => {
+    if (activeSubj !== "all_concepts" && c.subject !== activeSubj) return false;
+    if (state.chkFilter !== "all" && !itemMatchesUserFilter(c.id)) return false;
+    if (s) {
+      const hay = [
+        c.title,
+        c.subject_label,
+        ...c.summary_rows.flat(),
+        ...c.question_ids.map((qid) => `${state.data.questions[qid]?.front || ""} ${state.data.questions[qid]?.back || ""}`),
+      ].join(" ").toLowerCase();
+      return hay.includes(s);
+    }
+    return true;
+  });
 
   body.innerHTML = `
     <div class="page-header">
-      <h2 class="page-title">독립 문제은행 (${filtered.length}문항)</h2>
-      <input type="text" id="qbank-search" class="list-filter-input" style="width:240px;" placeholder="문제 · 해설 검색..." value="${esc(state.qbankSearch)}" />
+      <h2 class="page-title">독립 개념 정리 · 연관 기출 (${filteredCards.length}개 개념 · ${filteredCards.reduce((a, c) => a + c.question_ids.length, 0)}문항)</h2>
+      <input type="text" id="qbank-search" class="list-filter-input" style="width:240px;" placeholder="개념 · 키워드 · 문제 검색..." value="${esc(state.qbankSearch)}" />
     </div>
     <div class="q-tabs">
-      <button class="q-tab-btn ${state.qbankTab === "natprod" ? "active" : ""}" data-qbt="natprod">천연물 이론 (${unlinked.natprod.length})</button>
-      <button class="q-tab-btn ${state.qbankTab === "botany" ? "active" : ""}" data-qbt="botany">식물학 이론 (${unlinked.botany.length})</button>
-      <button class="q-tab-btn ${state.qbankTab === "pharmacognosy" ? "active" : ""}" data-qbt="pharmacognosy">생약학 이론 (${unlinked.pharmacognosy.length})</button>
-      <button class="q-tab-btn ${state.qbankTab === "all_questions" ? "active" : ""}" data-qbt="all_questions">전체 3과목 (${state.data.stats.total_questions})</button>
+      <button class="q-tab-btn ${activeSubj === "all_concepts" ? "active" : ""}" data-qbt="all_concepts">독립 개념 전체 (${totalUnlinked})</button>
+      <button class="q-tab-btn ${activeSubj === "natprod" ? "active" : ""}" data-qbt="natprod">천연물 총론 (${unlinked.natprod.length})</button>
+      <button class="q-tab-btn ${activeSubj === "botany" ? "active" : ""}" data-qbt="botany">식물학 총론 (${unlinked.botany.length})</button>
+      <button class="q-tab-btn ${activeSubj === "pharmacognosy" ? "active" : ""}" data-qbt="pharmacognosy">생약학 총론 (${unlinked.pharmacognosy.length})</button>
+      <button class="q-tab-btn" data-qbt="all_questions">전체 3과목 검색 (${state.data.stats.total_questions})</button>
     </div>
-    ${displayed.map((q) => renderQuestionCardHTML(q, true)).join("")}
+
+    <div class="stream-inner" style="max-width:920px;margin:0;">
+      ${
+        filteredCards.length === 0
+          ? `<div class="empty-hint">조건에 맞는 독립 개념 카드가 없습니다.</div>`
+          : filteredCards
+              .map((c) => {
+                const subjCls = c.subject === "botany" ? "badge-botany" : c.subject === "natprod" ? "badge-natprod" : "badge-pharm";
+                const checks = state.user.checks[c.id] || [];
+                const hl = (txt) => renderTextWithHL(c.id, txt);
+                const panelKey = `concept_${c.id}`;
+                const isQOpen = state.openQuestionPanels.has(panelKey);
+                return `
+                  <article class="drug-stream-card" data-hl-card="${esc(c.id)}">
+                    <div class="drug-card-header">
+                      <div class="detail-title-row">
+                        <span class="badge ${subjCls}">${esc(c.subject_label)}</span>
+                        <h3 class="drug-card-title">${hl(c.title)}</h3>
+                      </div>
+                      <div class="card-check-group" title="체크 1(중요) · 2(헷갈림) · 3(직전암기)">
+                        <button class="card-chk-btn ${checks.includes(1) ? "on-1" : ""}" data-chk-drug="${esc(c.id)}" data-chk-slot="1">1</button>
+                        <button class="card-chk-btn ${checks.includes(2) ? "on-2" : ""}" data-chk-drug="${esc(c.id)}" data-chk-slot="2">2</button>
+                        <button class="card-chk-btn ${checks.includes(3) ? "on-3" : ""}" data-chk-drug="${esc(c.id)}" data-chk-slot="3">3</button>
+                      </div>
+                    </div>
+
+                    <table class="spec-table">
+                      ${c.summary_rows
+                        .map(
+                          ([k, v]) => `
+                        <tr>
+                          <td class="spec-cat-cell" style="width:130px;color:var(--text);">${hl(k)}</td>
+                          <td class="spec-val-cell">${hl(v)}</td>
+                        </tr>`
+                        )
+                        .join("")}
+                    </table>
+
+                    <div class="q-collapse-wrap">
+                      <button class="q-collapse-trigger" data-toggle-qpanel="${esc(panelKey)}">
+                        <span>📝 이 개념 연관 기출문제 ${c.question_ids.length}문항 ${isQOpen ? "접기 ▴" : "꺼내보기 ▾"}</span>
+                        <span class="q-collapse-counts">${esc(c.subject_label)}</span>
+                      </button>
+                      ${
+                        isQOpen
+                          ? `<div class="q-collapse-body">
+                              ${c.question_ids.map((qid) => renderQuestionCardHTML(state.data.questions[qid], false)).join("")}
+                            </div>`
+                          : ""
+                      }
+                    </div>
+                  </article>`;
+              })
+              .join("")
+      }
+    </div>
   `;
 
+  bindQbankControls(body);
+}
+
+function bindQbankControls(body) {
   const searchEl = document.getElementById("qbank-search");
   bindKoreanSafeSearch(searchEl, (val) => {
     state.qbankSearch = val;

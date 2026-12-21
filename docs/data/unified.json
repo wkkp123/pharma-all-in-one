@@ -7,11 +7,11 @@
     "extra_drugs": 47,
     "total_chemicals": 59,
     "total_questions": 1194,
-    "linked_questions": 676,
+    "linked_questions": 818,
     "unlinked_questions": {
-      "pharmacognosy": 44,
-      "botany": 164,
-      "natprod": 310
+      "pharmacognosy": 28,
+      "botany": 162,
+      "natprod": 186
     },
     "origin_links": 66,
     "spec_id_links": 70,
@@ -22,7 +22,8 @@
     "np_chem_links": 49,
     "np_question_links": 1378,
     "drugs_with_structures": 90,
-    "chems_with_structures": 42
+    "chems_with_structures": 42,
+    "standalone_concept_cards": 14
   },
   "families": [
     {
@@ -31723,35 +31724,19 @@
         "q_pharmacognosy_16",
         "q_pharmacognosy_17",
         "q_pharmacognosy_36",
-        "q_pharmacognosy_44",
-        "q_pharmacognosy_48",
-        "q_pharmacognosy_64",
         "q_pharmacognosy_65",
-        "q_pharmacognosy_114",
         "q_pharmacognosy_119",
-        "q_pharmacognosy_126",
         "q_pharmacognosy_130",
-        "q_pharmacognosy_132",
         "q_pharmacognosy_163",
-        "q_pharmacognosy_164",
-        "q_pharmacognosy_170",
-        "q_pharmacognosy_172",
-        "q_pharmacognosy_181",
-        "q_pharmacognosy_182",
         "q_pharmacognosy_197",
         "q_pharmacognosy_214",
         "q_pharmacognosy_215",
         "q_pharmacognosy_219",
-        "q_pharmacognosy_220",
         "q_pharmacognosy_221",
-        "q_pharmacognosy_226",
-        "q_pharmacognosy_227",
-        "q_pharmacognosy_238",
         "q_pharmacognosy_264",
         "q_pharmacognosy_273",
         "q_pharmacognosy_283",
         "q_pharmacognosy_301",
-        "q_pharmacognosy_314",
         "q_pharmacognosy_317",
         "q_pharmacognosy_318",
         "q_pharmacognosy_321",
@@ -31855,7 +31840,6 @@
         "q_botany_179",
         "q_botany_181",
         "q_botany_182",
-        "q_botany_188",
         "q_botany_190",
         "q_botany_191",
         "q_botany_192",
@@ -31867,7 +31851,6 @@
         "q_botany_204",
         "q_botany_205",
         "q_botany_207",
-        "q_botany_209",
         "q_botany_210",
         "q_botany_211",
         "q_botany_217",
@@ -31929,17 +31912,11 @@
         "q_natprod_3",
         "q_natprod_4",
         "q_natprod_5",
-        "q_natprod_6",
-        "q_natprod_7",
-        "q_natprod_11",
-        "q_natprod_16",
         "q_natprod_17",
         "q_natprod_18",
         "q_natprod_19",
-        "q_natprod_20",
         "q_natprod_21",
         "q_natprod_22",
-        "q_natprod_23",
         "q_natprod_24",
         "q_natprod_25",
         "q_natprod_26",
@@ -31947,15 +31924,7 @@
         "q_natprod_28",
         "q_natprod_29",
         "q_natprod_30",
-        "q_natprod_31",
-        "q_natprod_32",
-        "q_natprod_33",
-        "q_natprod_34",
-        "q_natprod_35",
-        "q_natprod_36",
-        "q_natprod_37",
         "q_natprod_38",
-        "q_natprod_39",
         "q_natprod_40",
         "q_natprod_41",
         "q_natprod_42",
@@ -31981,7 +31950,6 @@
         "q_natprod_62",
         "q_natprod_63",
         "q_natprod_64",
-        "q_natprod_65",
         "q_natprod_66",
         "q_natprod_67",
         "q_natprod_68",
@@ -31989,14 +31957,8 @@
         "q_natprod_70",
         "q_natprod_71",
         "q_natprod_72",
-        "q_natprod_73",
-        "q_natprod_74",
-        "q_natprod_75",
-        "q_natprod_76",
-        "q_natprod_77",
         "q_natprod_78",
         "q_natprod_79",
-        "q_natprod_80",
         "q_natprod_81",
         "q_natprod_82",
         "q_natprod_83",
@@ -32027,25 +31989,10 @@
         "q_natprod_110",
         "q_natprod_111",
         "q_natprod_112",
-        "q_natprod_115",
-        "q_natprod_116",
-        "q_natprod_117",
-        "q_natprod_118",
-        "q_natprod_123",
-        "q_natprod_127",
         "q_natprod_131",
-        "q_natprod_140",
-        "q_natprod_142",
-        "q_natprod_143",
         "q_natprod_149",
         "q_natprod_150",
-        "q_natprod_151",
-        "q_natprod_152",
-        "q_natprod_153",
         "q_natprod_154",
-        "q_natprod_155",
-        "q_natprod_156",
-        "q_natprod_157",
         "q_natprod_158",
         "q_natprod_159",
         "q_natprod_161",
@@ -32055,10 +32002,6 @@
         "q_natprod_166",
         "q_natprod_167",
         "q_natprod_168",
-        "q_natprod_169",
-        "q_natprod_172",
-        "q_natprod_173",
-        "q_natprod_174",
         "q_natprod_176",
         "q_natprod_177",
         "q_natprod_178",
@@ -32066,14 +32009,12 @@
         "q_natprod_180",
         "q_natprod_181",
         "q_natprod_182",
-        "q_natprod_183",
         "q_natprod_184",
         "q_natprod_185",
         "q_natprod_186",
         "q_natprod_187",
         "q_natprod_188",
         "q_natprod_189",
-        "q_natprod_190",
         "q_natprod_191",
         "q_natprod_192",
         "q_natprod_193",
@@ -32085,33 +32026,17 @@
         "q_natprod_199",
         "q_natprod_202",
         "q_natprod_203",
-        "q_natprod_204",
-        "q_natprod_205",
-        "q_natprod_206",
         "q_natprod_207",
-        "q_natprod_208",
         "q_natprod_217",
-        "q_natprod_218",
-        "q_natprod_219",
         "q_natprod_220",
-        "q_natprod_221",
         "q_natprod_226",
-        "q_natprod_228",
         "q_natprod_229",
         "q_natprod_230",
-        "q_natprod_234",
-        "q_natprod_235",
         "q_natprod_237",
         "q_natprod_242",
-        "q_natprod_250",
         "q_natprod_251",
-        "q_natprod_252",
-        "q_natprod_253",
-        "q_natprod_254",
         "q_natprod_255",
         "q_natprod_256",
-        "q_natprod_258",
-        "q_natprod_259",
         "q_natprod_269",
         "q_natprod_271",
         "q_natprod_273",
@@ -32120,42 +32045,16 @@
         "q_natprod_287",
         "q_natprod_288",
         "q_natprod_290",
-        "q_natprod_292",
-        "q_natprod_293",
-        "q_natprod_294",
-        "q_natprod_295",
-        "q_natprod_296",
-        "q_natprod_297",
-        "q_natprod_298",
         "q_natprod_300",
-        "q_natprod_301",
         "q_natprod_305",
-        "q_natprod_306",
         "q_natprod_307",
-        "q_natprod_308",
-        "q_natprod_309",
-        "q_natprod_311",
-        "q_natprod_312",
-        "q_natprod_313",
-        "q_natprod_314",
-        "q_natprod_315",
-        "q_natprod_316",
         "q_natprod_317",
-        "q_natprod_327",
-        "q_natprod_328",
         "q_natprod_329",
         "q_natprod_330",
         "q_natprod_331",
         "q_natprod_332",
         "q_natprod_334",
-        "q_natprod_335",
-        "q_natprod_336",
-        "q_natprod_337",
-        "q_natprod_338",
-        "q_natprod_339",
-        "q_natprod_343",
         "q_natprod_345",
-        "q_natprod_346",
         "q_natprod_347",
         "q_natprod_348",
         "q_natprod_349",
@@ -32166,57 +32065,22 @@
         "q_natprod_354",
         "q_natprod_355",
         "q_natprod_356",
-        "q_natprod_357",
-        "q_natprod_358",
         "q_natprod_360",
         "q_natprod_364",
         "q_natprod_367",
         "q_natprod_368",
-        "q_natprod_369",
-        "q_natprod_372",
         "q_natprod_374",
-        "q_natprod_375",
         "q_natprod_376",
-        "q_natprod_377",
-        "q_natprod_378",
         "q_natprod_379",
-        "q_natprod_380",
-        "q_natprod_381",
-        "q_natprod_382",
-        "q_natprod_384",
-        "q_natprod_385",
-        "q_natprod_386",
-        "q_natprod_387",
-        "q_natprod_388",
-        "q_natprod_390",
-        "q_natprod_391",
-        "q_natprod_392",
-        "q_natprod_393",
-        "q_natprod_396",
         "q_natprod_398",
-        "q_natprod_400",
-        "q_natprod_405",
-        "q_natprod_409",
-        "q_natprod_410",
-        "q_natprod_411",
-        "q_natprod_412",
-        "q_natprod_413",
         "q_natprod_416",
         "q_natprod_417",
-        "q_natprod_418",
         "q_natprod_419",
-        "q_natprod_420",
-        "q_natprod_421",
         "q_natprod_429",
         "q_natprod_430",
-        "q_natprod_436",
-        "q_natprod_438",
-        "q_natprod_440",
-        "q_natprod_441",
         "q_natprod_442",
         "q_natprod_443",
         "q_natprod_445",
-        "q_natprod_446",
         "q_natprod_448",
         "q_natprod_449",
         "q_natprod_451",
@@ -32226,16 +32090,757 @@
         "q_natprod_462",
         "q_natprod_467",
         "q_natprod_474",
-        "q_natprod_488",
         "q_natprod_496",
-        "q_natprod_502",
-        "q_natprod_503",
         "q_natprod_505",
-        "q_natprod_506",
-        "q_natprod_507",
-        "q_natprod_508"
+        "q_natprod_506"
       ]
-    }
+    },
+    "concept_cards": [
+      {
+        "id": "concept_pharm_color_tests",
+        "subject": "pharmacognosy",
+        "subject_label": "생약학 총론",
+        "title": "성분군별 대표 정색반응 · 확인시험 총정리",
+        "summary_rows": [
+          [
+            "알칼로이드",
+            "Dragendorff 시액 (황적색 침전) / Mayer 시액 (백색~황백색 침전) / Vitali 반응 (트로판 알칼로이드 → 적자색)"
+          ],
+          [
+            "사포닌 · 스테로이드",
+            "기포시험 (지속성 미세 거품) · 용혈시험 · 어독성 / Liebermann-Burchard 반응 (무수초산+진한황산 → 트리테르펜 적자색, 스테로이드 청녹색)"
+          ],
+          [
+            "페놀 · 탄닌",
+            "FeCl₃ 시액 (염화철 → 암청색·남색·녹갈색 착염) / 젤라틴 침전 반응 (수렴성)"
+          ],
+          [
+            "플라보노이드",
+            "Mg + HCl 반응 (Shinoda 반응 → 홍적색·적자색) / Zn + HCl"
+          ],
+          [
+            "안트라퀴논",
+            "Bornträger 반응 (알칼리 수층 적색·홍색)"
+          ],
+          [
+            "아미노산 · 단백질",
+            "Ninhydrin 시액 (가열 → 남자색/보라색)"
+          ],
+          [
+            "환원당 · 탄수화물",
+            "Fehling 시액 (적갈색 Cu₂O 침전) / Molisch 반응 (보라색 고리) / 요오드 시액 (전분 청남색)"
+          ]
+        ],
+        "question_ids": [
+          "q_pharmacognosy_1",
+          "q_pharmacognosy_2",
+          "q_pharmacognosy_3",
+          "q_pharmacognosy_5",
+          "q_pharmacognosy_7",
+          "q_pharmacognosy_9",
+          "q_pharmacognosy_10",
+          "q_pharmacognosy_12",
+          "q_pharmacognosy_16",
+          "q_pharmacognosy_17",
+          "q_pharmacognosy_36",
+          "q_pharmacognosy_130",
+          "q_pharmacognosy_214",
+          "q_pharmacognosy_301",
+          "q_pharmacognosy_318",
+          "q_pharmacognosy_321",
+          "q_pharmacognosy_324"
+        ]
+      },
+      {
+        "id": "concept_pharm_general",
+        "subject": "pharmacognosy",
+        "subject_label": "생약학 총론",
+        "title": "생약학 일반이론 · 특수 생약 · 기타 문항",
+        "summary_rows": [
+          [
+            "곤충 변태 호르몬",
+            "Ecdysterone(엑디스테론) 계열 — 쇠무릎(우슬) 등 함유, 곤충 유충→성충 탈피 촉진"
+          ],
+          [
+            "특수 생약 포인트",
+            "헛개나무(지구자: 비대·꼬인 열매자루, hovenoside, 알코올 대사), 초피/산초(산쇼올 acid amide), 하늘타리(박과 소염·거담)"
+          ],
+          [
+            "생약 품질 · 수치",
+            "건조·저장(수분·회분·산불용성회분·엑스함량), 법제(독성 감소·효능 변화)"
+          ]
+        ],
+        "question_ids": [
+          "q_pharmacognosy_65",
+          "q_pharmacognosy_119",
+          "q_pharmacognosy_163",
+          "q_pharmacognosy_197",
+          "q_pharmacognosy_215",
+          "q_pharmacognosy_219",
+          "q_pharmacognosy_221",
+          "q_pharmacognosy_264",
+          "q_pharmacognosy_273",
+          "q_pharmacognosy_283",
+          "q_pharmacognosy_317"
+        ]
+      },
+      {
+        "id": "concept_botany_taxonomy",
+        "subject": "botany",
+        "subject_label": "약용식물학 총론",
+        "title": "학명 표기법 · 식물 분류 체계 (겉씨/속씨 · 단자엽/쌍자엽)",
+        "summary_rows": [
+          [
+            "이명법(학명)",
+            "속명(대문자, 이탤릭) + 종소명(소문자, 이탤릭) + 명명자(정자) / 아종(subsp.), 변종(var.), 품종(f.)"
+          ],
+          [
+            "겉씨식물(나자식물)",
+            "씨방 없음, 배주(밑씨) 노출, 주로 가도관(도관 없음), 자웅이주(은행·주목 등) — 은행나무·측백나무·비자나무·주목·마황"
+          ],
+          [
+            "단자엽 vs 쌍자엽",
+            "단자엽: 평행맥, 수염뿌리, 불규칙 산재 유관속, 형성층 없음(비대생장 X) / 쌍자엽: 그물맥, 원뿌리, 환상 배열, 형성층 있음"
+          ],
+          [
+            "하등식물 · 균류",
+            "균류(엽록소 없음, 자낭균·담자균: 맥각·복령·저령), 양치식물(포자 번식: 해금사·구척), 지의류(균류+조류 공생)"
+          ]
+        ],
+        "question_ids": [
+          "q_botany_4",
+          "q_botany_12",
+          "q_botany_24",
+          "q_botany_71",
+          "q_botany_72",
+          "q_botany_82",
+          "q_botany_117",
+          "q_botany_211",
+          "q_botany_302"
+        ]
+      },
+      {
+        "id": "concept_botany_cell",
+        "subject": "botany",
+        "subject_label": "약용식물학 총론",
+        "title": "식물 세포 · 2차 세포벽 변질 · 세포 내용물",
+        "summary_rows": [
+          [
+            "세포벽 변질",
+            "목화(Lignification: 리그닌 침착, 단단·비후) / 코르크화(Suberization: 수베린, 불투수·방수) / 각피화(Cutinization: 큐틴, 표피 수분 증발 방지) / 점액화"
+          ],
+          [
+            "1차벽 vs 2차벽",
+            "1차벽: 셀룰로오스+헤미셀룰로오스+펙틴(신장 가능) / 2차벽: 리그닌 침착으로 경화, 후벽세포(석세포·섬유세포)·물관"
+          ],
+          [
+            "세포 내용물",
+            "전분립(요오드 청남색, 배꼽·층문), 이눌린(국화과 저장다당류, 과당 중합체), 호분립(단백질 저장), 옥살산칼슘 결정(속침정·집정·단정·결정사)"
+          ],
+          [
+            "유세포 · 색소체",
+            "엽록체(광합성), 유색체(카로티노이드), 백색체(전분 저장), 액포(안토시아닌·탄닌·알칼로이드 저장, 팽압 유지)"
+          ]
+        ],
+        "question_ids": [
+          "q_botany_2",
+          "q_botany_5",
+          "q_botany_6",
+          "q_botany_7",
+          "q_botany_254",
+          "q_botany_262"
+        ]
+      },
+      {
+        "id": "concept_botany_tissue",
+        "subject": "botany",
+        "subject_label": "약용식물학 총론",
+        "title": "식물 조직계 · 유관속 구조 (목부 · 사부 · 형성층)",
+        "summary_rows": [
+          [
+            "조직계 분류",
+            "분열조직(생장점·형성층) / 표피조직(표피·기공·모용·큐티클) / 기본조직(동화·저장·통기·기계조직: 후각·후벽세포) / 통도조직(유관속)"
+          ],
+          [
+            "목부 (Xylem)",
+            "수분·무기염류 수송 — 도관(물관, 속씨식물), 가도관(겉씨·양치식물, 도관상가도관), 목부섬유, 목부유조직"
+          ],
+          [
+            "사부 (Phloem)",
+            "유기양분 수송 — 사관(체관), 반세포(동반세포, 핵 있음), 사부섬유, 사부유조직"
+          ],
+          [
+            "유관속 유형",
+            "외사병립(일반 쌍자엽), 복병립(박과·가지과·협죽도과), 동심유관속(외목/외사), 방사유관속(뿌리의 1차 구조)"
+          ]
+        ],
+        "question_ids": [
+          "q_botany_8",
+          "q_botany_11",
+          "q_botany_13",
+          "q_botany_14",
+          "q_botany_15",
+          "q_botany_16",
+          "q_botany_17",
+          "q_botany_18",
+          "q_botany_19",
+          "q_botany_21",
+          "q_botany_22",
+          "q_botany_23",
+          "q_botany_25",
+          "q_botany_28",
+          "q_botany_29",
+          "q_botany_31",
+          "q_botany_73"
+        ]
+      },
+      {
+        "id": "concept_botany_vegetative",
+        "subject": "botany",
+        "subject_label": "약용식물학 총론",
+        "title": "영양기관 형태 (뿌리 · 줄기 · 지하경 · 잎)",
+        "summary_rows": [
+          [
+            "지하경(땅속줄기) 구분",
+            "근경(Rhizoma: 마디·비늘잎, 천궁·황련·대황) / 괴경(Tuber: 비대 덩이줄기, 반하·천마·현호색) / 인경(Bulb: 원반상 줄기+다육 인편엽, 패모·마늘) / 구경(Corm)"
+          ],
+          [
+            "뿌리 변형",
+            "괴근(덩이뿌리: 맥문동·천문동·하수오·울금), 원뿌리(쌍자엽), 수염뿌리(단자엽), 기생근(토사자)"
+          ],
+          [
+            "잎의 형태",
+            "단엽 vs 복엽(우상·장상·삼출복엽), 잎차례(호생·대생·윤생), 잎맥(망상맥·평행맥), 턱잎(탁엽)"
+          ]
+        ],
+        "question_ids": [
+          "q_botany_9",
+          "q_botany_10",
+          "q_botany_26",
+          "q_botany_27",
+          "q_botany_78",
+          "q_botany_85",
+          "q_botany_86",
+          "q_botany_87",
+          "q_botany_89",
+          "q_botany_106",
+          "q_botany_108",
+          "q_botany_113",
+          "q_botany_116",
+          "q_botany_127",
+          "q_botany_139",
+          "q_botany_142",
+          "q_botany_143",
+          "q_botany_144",
+          "q_botany_145",
+          "q_botany_148",
+          "q_botany_149",
+          "q_botany_157",
+          "q_botany_158",
+          "q_botany_159",
+          "q_botany_163",
+          "q_botany_171",
+          "q_botany_172",
+          "q_botany_178",
+          "q_botany_179",
+          "q_botany_181",
+          "q_botany_182",
+          "q_botany_190",
+          "q_botany_191",
+          "q_botany_192",
+          "q_botany_195",
+          "q_botany_203",
+          "q_botany_210",
+          "q_botany_228",
+          "q_botany_232",
+          "q_botany_234",
+          "q_botany_236",
+          "q_botany_239",
+          "q_botany_249",
+          "q_botany_251",
+          "q_botany_252",
+          "q_botany_261",
+          "q_botany_286",
+          "q_botany_291",
+          "q_botany_296",
+          "q_botany_297",
+          "q_botany_298",
+          "q_botany_309",
+          "q_botany_311",
+          "q_botany_322",
+          "q_botany_323",
+          "q_botany_330",
+          "q_botany_331",
+          "q_botany_342",
+          "q_botany_347",
+          "q_botany_354"
+        ]
+      },
+      {
+        "id": "concept_botany_reproductive",
+        "subject": "botany",
+        "subject_label": "약용식물학 총론",
+        "title": "생식기관 (꽃 · 화서 · 열매 · 종자)",
+        "summary_rows": [
+          [
+            "화서(꽃차례)",
+            "두상화서(국화과), 산형화서(미나리과·두릅나무과), 총상화서, 수상화서, 원추화서, 취산화서"
+          ],
+          [
+            "꽃 구조",
+            "꽃받침·꽃잎·수술(꽃밥·수술대)·암술(암술머리·암술대·씨방), 자방상위 vs 자방하위, 단성화/양성화, 자웅동주/자웅이주"
+          ],
+          [
+            "열매 분류",
+            "건과(삭과·협과·골돌과·수과·영과·시과·분과) / 다육과(장과·핵과·이과·감과)"
+          ],
+          [
+            "종자 구조",
+            "종피 + 배유(배젖, 유배유/무배유 종자) + 배(자엽·유아·유근)"
+          ]
+        ],
+        "question_ids": [
+          "q_botany_32",
+          "q_botany_33",
+          "q_botany_35",
+          "q_botany_112",
+          "q_botany_120",
+          "q_botany_121",
+          "q_botany_176",
+          "q_botany_177",
+          "q_botany_197",
+          "q_botany_202",
+          "q_botany_205",
+          "q_botany_223",
+          "q_botany_255",
+          "q_botany_256",
+          "q_botany_257",
+          "q_botany_263",
+          "q_botany_275",
+          "q_botany_281",
+          "q_botany_289",
+          "q_botany_290",
+          "q_botany_314",
+          "q_botany_318",
+          "q_botany_321",
+          "q_botany_333"
+        ]
+      },
+      {
+        "id": "concept_botany_general",
+        "subject": "botany",
+        "subject_label": "약용식물학 총론",
+        "title": "약용식물학 기타 총론 · 성분 일반",
+        "summary_rows": [
+          [
+            "식물 생리 · 성분 일반",
+            "광합성, 삼투·증산, 식물호르몬(옥신·지베렐린·시토키닌·앱시스산·에틸렌), 2차 대사산물 일반 특성"
+          ]
+        ],
+        "question_ids": [
+          "q_botany_41",
+          "q_botany_42",
+          "q_botany_44",
+          "q_botany_45",
+          "q_botany_46",
+          "q_botany_47",
+          "q_botany_48",
+          "q_botany_49",
+          "q_botany_50",
+          "q_botany_66",
+          "q_botany_67",
+          "q_botany_68",
+          "q_botany_79",
+          "q_botany_92",
+          "q_botany_95",
+          "q_botany_100",
+          "q_botany_103",
+          "q_botany_104",
+          "q_botany_105",
+          "q_botany_114",
+          "q_botany_115",
+          "q_botany_118",
+          "q_botany_119",
+          "q_botany_126",
+          "q_botany_134",
+          "q_botany_135",
+          "q_botany_152",
+          "q_botany_164",
+          "q_botany_165",
+          "q_botany_175",
+          "q_botany_200",
+          "q_botany_204",
+          "q_botany_207",
+          "q_botany_217",
+          "q_botany_231",
+          "q_botany_240",
+          "q_botany_242",
+          "q_botany_271",
+          "q_botany_273",
+          "q_botany_274",
+          "q_botany_299",
+          "q_botany_301",
+          "q_botany_315",
+          "q_botany_343",
+          "q_botany_351",
+          "q_botany_352"
+        ]
+      },
+      {
+        "id": "concept_np_lead_compounds",
+        "subject": "natprod",
+        "subject_label": "천연물화학 총론",
+        "title": "선도화합물 (Leading Compound) → 합성의약품 총정리",
+        "summary_rows": [
+          [
+            "선도화합물 정의",
+            "우수한 의약품 개발을 위해 구조상·약리작용의 출발점이 되는 기본 천연 생리활성 화합물"
+          ],
+          [
+            "Khellin (Ammi visnaga)",
+            "→ Carbocromene, Efloxate (관상혈관 확장제)"
+          ],
+          [
+            "Dicoumarol",
+            "→ Warfarin (경구용 항응고제)"
+          ],
+          [
+            "Cocaine",
+            "→ Procaine, Lidocaine (국소마취제)"
+          ],
+          [
+            "Morphine",
+            "→ Pethidine(Meperidine), Dextromethorphan, Methadone (진통·진해제)"
+          ],
+          [
+            "Salicin",
+            "→ Aspirin (Acetylsalicylic acid, 해열진통소염제)"
+          ],
+          [
+            "Atropine / Physostigmine",
+            "Atropine → Homatropine / Physostigmine → Neostigmine, Pyridostigmine"
+          ],
+          [
+            "Quinine / Ephedrine",
+            "Quinine → Chloroquine(항말라리아) / Ephedrine → Amphetamine, Salbutamol"
+          ]
+        ],
+        "question_ids": [
+          "q_natprod_1",
+          "q_natprod_2",
+          "q_natprod_3",
+          "q_natprod_4",
+          "q_natprod_5",
+          "q_natprod_374"
+        ]
+      },
+      {
+        "id": "concept_np_biosynthesis",
+        "subject": "natprod",
+        "subject_label": "천연물화학 총론",
+        "title": "천연물 3대 생합성 경로 (MVA · Acetate-Malonate · Shikimate)",
+        "summary_rows": [
+          [
+            "Mevalonate (MVA / Isoprenoid) 경로",
+            "Acetyl-CoA → HMG-CoA → Mevalonic acid → IPP ⇄ DMAPP(DAPP, isomerase) → GPP(C10 모노) → FPP(C15 세스퀴) → GGPP(C20 디) → Squalene(C30 트리테르펜/스테로이드) / Carotenoid(C40)"
+          ],
+          [
+            "Acetate-Malonate (Polyketide) 경로",
+            "Acetyl-CoA + Malonyl-CoA 반복 축합 → (환원 O) 지방산·프로스타노이드 / (β-ketone 환원 X) 방향족 Polyketide·안트라퀴논·퀴논류"
+          ],
+          [
+            "Shikimic acid 경로",
+            "PEP + Erythrose-4-P → Shikimic acid → Chorismic acid → 방향족 아미노산(Phe·Tyr·Trp) → C6-C3 페닐프로파노이드·쿠마린·리그난·탄닌"
+          ],
+          [
+            "복합 경로 (Shikimate + Acetate)",
+            "플라보노이드(C6-C3-C6: A환 Acetate-Malonate + B/C환 Shikimate), 스틸벤"
+          ],
+          [
+            "아미노산 경로 (알칼로이드)",
+            "Ornithine(트로판·피롤리딘), Lysine(피페리딘·퀴놀리지딘), Phe/Tyr(이소퀴놀린·벤질이소퀴놀린), Trp(인돌·퀴놀린)"
+          ]
+        ],
+        "question_ids": [
+          "q_natprod_17",
+          "q_natprod_18",
+          "q_natprod_19",
+          "q_natprod_21",
+          "q_natprod_22",
+          "q_natprod_24",
+          "q_natprod_25",
+          "q_natprod_26",
+          "q_natprod_27",
+          "q_natprod_28",
+          "q_natprod_29",
+          "q_natprod_30",
+          "q_natprod_110",
+          "q_natprod_112",
+          "q_natprod_149",
+          "q_natprod_150",
+          "q_natprod_162",
+          "q_natprod_163",
+          "q_natprod_168",
+          "q_natprod_179",
+          "q_natprod_181",
+          "q_natprod_182",
+          "q_natprod_184",
+          "q_natprod_185",
+          "q_natprod_192",
+          "q_natprod_193",
+          "q_natprod_194",
+          "q_natprod_195",
+          "q_natprod_196",
+          "q_natprod_197",
+          "q_natprod_198",
+          "q_natprod_199",
+          "q_natprod_202",
+          "q_natprod_207",
+          "q_natprod_217",
+          "q_natprod_220",
+          "q_natprod_255",
+          "q_natprod_462"
+        ]
+      },
+      {
+        "id": "concept_np_extraction",
+        "subject": "natprod",
+        "subject_label": "천연물화학 총론",
+        "title": "천연물 추출 · 용매 극성 · 분리·정제 (크로마토그래피)",
+        "summary_rows": [
+          [
+            "용매 극성 순서 (낮음 → 높음)",
+            "석유에테르 / Hexane < Benzene < CHCl₃ / CH₂Cl₂ < Ether < Ethyl acetate < Acetone < n-BuOH < EtOH < MeOH < H₂O"
+          ],
+          [
+            "추출 원리",
+            "비이온화 중성물질 → 비극성 용매로 추출 용이 / 당·배당체·염 형태 → 극성 용매(물·메탄올)에 용해 / 알칼로이드: 염기성에서 유리형(유기용매 추출), 산성에서 염(수층 이동)"
+          ],
+          [
+            "크로마토그래피 비교",
+            "순상(실리카겔, 극성 고정상 → 비극성 먼저 용출) vs 역상(ODS/C18, 비극성 고정상 → 극성 먼저 용출) / HPLC(비휘발성·열불안정 가능) vs GC(휘발성·유도체화 필요) / 겔여과(분자량 큰 것 먼저 용출)"
+          ],
+          [
+            "화학분류학",
+            "형태학 분류의 한계를 보완해 화학성분 분포로 식물 유연관계·진화계통 규명"
+          ]
+        ],
+        "question_ids": [
+          "q_natprod_38",
+          "q_natprod_40",
+          "q_natprod_41",
+          "q_natprod_42",
+          "q_natprod_43",
+          "q_natprod_44",
+          "q_natprod_104",
+          "q_natprod_106",
+          "q_natprod_109",
+          "q_natprod_189",
+          "q_natprod_356"
+        ]
+      },
+      {
+        "id": "concept_np_spectroscopy",
+        "subject": "natprod",
+        "subject_label": "천연물화학 총론",
+        "title": "천연물 구조 결정 분광법 (IR · UV · NMR · MS)",
+        "summary_rows": [
+          [
+            "IR (적외선 분광법)",
+            "분자 내 신축진동·변각진동 이용 → 관능기(-OH, C=O, -NH, 벤젠고리) 존재 확인 + 지문영역(1500 cm⁻¹ 이하) 비교"
+          ],
+          [
+            "UV-Vis (자외가시부)",
+            "π→π*, n→π* 전자 전이 → 공액 이중결합(발색단)·방향족 고리·플라보노이드 구조 판별"
+          ],
+          [
+            "NMR (핵자기공명)",
+            "¹H-NMR(화학적 이동 δ, 적분비, 스핀-스핀 갈라짐 J값으로 인접 수소·입체배치 결정) / ¹³C-NMR(탄소 골격·개수 확인)"
+          ],
+          [
+            "MS (질량분석법)",
+            "분자량(M⁺), 고분해능 MS(분자식 결정), 조각이온(fragmentation) 패턴 분석"
+          ]
+        ],
+        "question_ids": [
+          "q_natprod_45",
+          "q_natprod_46",
+          "q_natprod_47",
+          "q_natprod_48",
+          "q_natprod_176",
+          "q_natprod_177",
+          "q_natprod_178",
+          "q_natprod_180",
+          "q_natprod_187",
+          "q_natprod_269",
+          "q_natprod_271",
+          "q_natprod_273",
+          "q_natprod_330",
+          "q_natprod_334",
+          "q_natprod_345",
+          "q_natprod_347",
+          "q_natprod_348",
+          "q_natprod_349",
+          "q_natprod_350",
+          "q_natprod_351",
+          "q_natprod_352"
+        ]
+      },
+      {
+        "id": "concept_np_structure_classes",
+        "subject": "natprod",
+        "subject_label": "천연물화학 총론",
+        "title": "당류 · 지질 · 테르펜 · 스테로이드 · 알칼로이드 구조 총론",
+        "summary_rows": [
+          [
+            "당류 입체화학",
+            "D-계열 Pyranose ⁴C₁ 의자형에서 anomer OH가 equatorial이면 β-anomer, axial이면 α-anomer / 환원당(유리 헤미아세탈 OH 존재)"
+          ],
+          [
+            "테르펜 탄소수",
+            "Hemiterpene(C5), Monoterpene(C10), Sesquiterpene(C15), Diterpene(C20), Sesterterpene(C25), Triterpene(C30), Tetraterpene/Carotenoid(C40)"
+          ],
+          [
+            "강심배당체 구조",
+            "C23 Cardenolide(5원 불포화 락톤: 디기탈리스) vs C24 Bufadienolide(6원 불포화 락톤: 섬수), A/B cis · B/C trans · C/D cis, 14β-OH, 3β-당결합"
+          ],
+          [
+            "지방산 · 프로스타노이드",
+            "필수지방산(Linoleic C18:2, Linolenic C18:3, Arachidonic C20:4 → COX→PG/TX, LOX→LT)"
+          ],
+          [
+            "알칼로이드 정의",
+            "질소(N) 원자 함유 염기성 함질소 유기화합물 (진정/원시/위 알칼로이드 구분)"
+          ]
+        ],
+        "question_ids": [
+          "q_natprod_49",
+          "q_natprod_50",
+          "q_natprod_51",
+          "q_natprod_52",
+          "q_natprod_53",
+          "q_natprod_54",
+          "q_natprod_55",
+          "q_natprod_56",
+          "q_natprod_57",
+          "q_natprod_58",
+          "q_natprod_59",
+          "q_natprod_60",
+          "q_natprod_62",
+          "q_natprod_63",
+          "q_natprod_64",
+          "q_natprod_67",
+          "q_natprod_72",
+          "q_natprod_78",
+          "q_natprod_79",
+          "q_natprod_81",
+          "q_natprod_82",
+          "q_natprod_83",
+          "q_natprod_84",
+          "q_natprod_85",
+          "q_natprod_87",
+          "q_natprod_88",
+          "q_natprod_89",
+          "q_natprod_90",
+          "q_natprod_91",
+          "q_natprod_92",
+          "q_natprod_93",
+          "q_natprod_94",
+          "q_natprod_95",
+          "q_natprod_96",
+          "q_natprod_98",
+          "q_natprod_99",
+          "q_natprod_100",
+          "q_natprod_101",
+          "q_natprod_102",
+          "q_natprod_103",
+          "q_natprod_105",
+          "q_natprod_107",
+          "q_natprod_108",
+          "q_natprod_111",
+          "q_natprod_131",
+          "q_natprod_154",
+          "q_natprod_158",
+          "q_natprod_159",
+          "q_natprod_161",
+          "q_natprod_165",
+          "q_natprod_166",
+          "q_natprod_167",
+          "q_natprod_188",
+          "q_natprod_226",
+          "q_natprod_229",
+          "q_natprod_230",
+          "q_natprod_237",
+          "q_natprod_242",
+          "q_natprod_251",
+          "q_natprod_256",
+          "q_natprod_274",
+          "q_natprod_282",
+          "q_natprod_287",
+          "q_natprod_288",
+          "q_natprod_290",
+          "q_natprod_300",
+          "q_natprod_305",
+          "q_natprod_307",
+          "q_natprod_329",
+          "q_natprod_354",
+          "q_natprod_360",
+          "q_natprod_376",
+          "q_natprod_379",
+          "q_natprod_398",
+          "q_natprod_416",
+          "q_natprod_417",
+          "q_natprod_419",
+          "q_natprod_442",
+          "q_natprod_451",
+          "q_natprod_467",
+          "q_natprod_474",
+          "q_natprod_505"
+        ]
+      },
+      {
+        "id": "concept_np_general",
+        "subject": "natprod",
+        "subject_label": "천연물화학 총론",
+        "title": "천연물화학 기타 일반이론 문항",
+        "summary_rows": [
+          [
+            "기타 출제 포인트",
+            "특수 천연물 유래 항생제·비타민·해양천연물·효소·기타 구조식 기출 문항 모음"
+          ]
+        ],
+        "question_ids": [
+          "q_natprod_61",
+          "q_natprod_66",
+          "q_natprod_68",
+          "q_natprod_69",
+          "q_natprod_70",
+          "q_natprod_71",
+          "q_natprod_186",
+          "q_natprod_191",
+          "q_natprod_203",
+          "q_natprod_317",
+          "q_natprod_331",
+          "q_natprod_332",
+          "q_natprod_353",
+          "q_natprod_355",
+          "q_natprod_364",
+          "q_natprod_367",
+          "q_natprod_368",
+          "q_natprod_429",
+          "q_natprod_430",
+          "q_natprod_443",
+          "q_natprod_445",
+          "q_natprod_448",
+          "q_natprod_449",
+          "q_natprod_453",
+          "q_natprod_454",
+          "q_natprod_460",
+          "q_natprod_496",
+          "q_natprod_506"
+        ]
+      }
+    ]
   },
   "np_compounds": [
     {
