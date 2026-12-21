@@ -96,7 +96,7 @@ function renderTextWithHL(cardId, rawText) {
     html = html.replace(/(<mark[^>]*>[\s\S]*?<\/mark>)|([^<]+)/g, (m, markTag, plain) => {
       if (markTag) return markTag;
       if (!plain || !plain.includes(target)) return plain;
-      return plain.split(target).join(`<mark class="user-hl ${cls}">${target}</mark>`);
+      return plain.split(target).join(`<mark class="user-hl ${cls}" data-hl-text="${target}" title="클릭하면 형광펜 삭제">${target}</mark>`);
     });
   }
   return html;
@@ -260,11 +260,37 @@ function bindGlobalControls() {
 
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".search-box")) dropdown.classList.add("hidden");
+    // Click on saved highlight mark to remove directly (same as kp-pharm-master-note)
+    const mark = e.target.closest("mark.user-hl");
+    if (mark) {
+      const cardEl = mark.closest("[data-hl-card]");
+      const sel = window.getSelection();
+      if (cardEl && (!sel || sel.isCollapsed)) {
+        const cardId = cardEl.dataset.hlCard;
+        const hlText = mark.dataset.hlText || mark.textContent;
+        const arr = state.user.highlights[cardId] || [];
+        state.user.highlights[cardId] = arr.filter((x) => x.text !== hlText);
+        if (state.user.highlights[cardId].length === 0) delete state.user.highlights[cardId];
+        saveUserState();
+        rerenderKeepingScroll();
+        showToast("형광펜을 삭제했습니다.");
+      }
+    }
+  });
+
+  // Hide highlighter toolbar on mousedown outside (NOT on click, which fires right after drag mouseup!)
+  document.addEventListener("mousedown", (e) => {
     if (!e.target.closest("#hl-toolbar")) hideHighlightToolbar();
   });
 
-  // Floating highlighter toolbar
-  document.addEventListener("mouseup", handleTextSelectionForHighlighter);
+  // Floating highlighter toolbar (triggers right after drag finishes)
+  document.addEventListener("mouseup", (e) => {
+    if (e.target.closest("#hl-toolbar")) return;
+    setTimeout(handleTextSelectionForHighlighter, 10);
+  });
+  document.addEventListener("touchend", () => {
+    setTimeout(handleTextSelectionForHighlighter, 40);
+  });
   document.querySelectorAll("[data-hl-color]").forEach((btn) => {
     btn.addEventListener("mousedown", (e) => e.preventDefault());
     btn.addEventListener("click", () => applyHighlight(btn.dataset.hlColor));
@@ -273,7 +299,7 @@ function bindGlobalControls() {
   eraseBtn.addEventListener("mousedown", (e) => e.preventDefault());
   eraseBtn.addEventListener("click", eraseHighlight);
 
-  // Modal & Quick-Peek close
+  // Modal & Quick-Peek close + Highlighter keyboard shortcuts (1: 노랑, 2: 초록, 3: 분홍)
   const modal = document.getElementById("image-modal");
   document.getElementById("modal-close").addEventListener("click", () => modal.classList.add("hidden"));
   modal.querySelector(".modal-backdrop").addEventListener("click", () => modal.classList.add("hidden"));
@@ -284,6 +310,13 @@ function bindGlobalControls() {
       closeQuickPeek();
       modal.classList.add("hidden");
       hideHighlightToolbar();
+      return;
+    }
+    const tb = document.getElementById("hl-toolbar");
+    if (pendingSelection && !tb.classList.contains("hidden")) {
+      if (e.key === "1") { e.preventDefault(); applyHighlight("yellow"); }
+      else if (e.key === "2") { e.preventDefault(); applyHighlight("green"); }
+      else if (e.key === "3") { e.preventDefault(); applyHighlight("pink"); }
     }
   });
 }
@@ -291,30 +324,35 @@ function bindGlobalControls() {
 /* ===========================
    TEXT HIGHLIGHTER ENGINE
    =========================== */
-function handleTextSelectionForHighlighter(e) {
-  if (e.target.closest("#hl-toolbar") || e.target.closest("button") || e.target.closest("input")) return;
+function handleTextSelectionForHighlighter() {
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed) {
     hideHighlightToolbar();
     return;
   }
   const text = sel.toString().trim();
-  if (!text || text.length > 140) {
+  if (!text || text.length > 160) {
     hideHighlightToolbar();
     return;
   }
   const anchorNode = sel.anchorNode?.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
-  const cardEl = anchorNode?.closest("[data-hl-card]");
+  const focusNode = sel.focusNode?.nodeType === 3 ? sel.focusNode.parentElement : sel.focusNode;
+  const cardEl = anchorNode?.closest("[data-hl-card]") || focusNode?.closest("[data-hl-card]");
   if (!cardEl) {
     hideHighlightToolbar();
     return;
   }
-  const rect = sel.getRangeAt(0).getBoundingClientRect();
+  const range = sel.getRangeAt(0);
+  const rect = range.getBoundingClientRect();
+  if (!rect || (rect.width === 0 && rect.height === 0)) {
+    hideHighlightToolbar();
+    return;
+  }
   pendingSelection = { cardId: cardEl.dataset.hlCard, text };
 
   const tb = document.getElementById("hl-toolbar");
-  tb.style.left = `${Math.max(12, Math.min(window.innerWidth - 220, rect.left + rect.width / 2 - 100))}px`;
-  tb.style.top = `${Math.max(10, rect.top - 42)}px`;
+  tb.style.left = `${Math.max(12, Math.min(window.innerWidth - 240, rect.left + rect.width / 2 - 110))}px`;
+  tb.style.top = `${Math.max(10, rect.top - 44)}px`;
   tb.classList.remove("hidden");
 }
 
