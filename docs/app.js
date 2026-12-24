@@ -391,17 +391,22 @@ function bindGlobalControls() {
   searchInput.addEventListener("input", () => {
     const q = searchInput.value.trim();
     clearBtn.classList.toggle("hidden", !q);
+    state.activeSearchQuery = q;
     if (!q) {
       dropdown.classList.add("hidden");
+      applySearchHighlights(document.getElementById("view-container"), getActiveSearchQuery());
       return;
     }
     renderGlobalSearch(q, dropdown);
+    applySearchHighlights(document.getElementById("view-container"), getActiveSearchQuery());
   });
 
   clearBtn.addEventListener("click", () => {
     searchInput.value = "";
+    state.activeSearchQuery = "";
     clearBtn.classList.add("hidden");
     dropdown.classList.add("hidden");
+    applySearchHighlights(document.getElementById("view-container"), getActiveSearchQuery());
   });
 
   document.addEventListener("click", (e) => {
@@ -998,22 +1003,107 @@ function renderGlobalSearch(query, dropdown) {
 
   dropdown.querySelectorAll("[data-search-drug]").forEach((el) => {
     el.addEventListener("click", () => {
+      state.activeSearchQuery = query;
       dropdown.classList.add("hidden");
       jumpToDrug(el.dataset.searchDrug);
     });
   });
   dropdown.querySelectorAll("[data-search-np]").forEach((el) => {
     el.addEventListener("click", () => {
+      state.activeSearchQuery = query;
       dropdown.classList.add("hidden");
       openQuickPeekNP(el.dataset.searchNp);
+      const modal = document.getElementById("quick-peek-modal") || document.getElementById("peek-modal");
+      if (modal) applySearchHighlights(modal, query);
     });
   });
   dropdown.querySelectorAll("[data-search-chem]").forEach((el) => {
     el.addEventListener("click", () => {
+      state.activeSearchQuery = query;
       dropdown.classList.add("hidden");
       openQuickPeekChem(el.dataset.searchChem);
+      const modal = document.getElementById("quick-peek-modal") || document.getElementById("peek-modal");
+      if (modal) applySearchHighlights(modal, query);
     });
   });
+}
+
+function getActiveSearchQuery() {
+  const parts = [];
+  if (state.activeSearchQuery) parts.push(state.activeSearchQuery);
+  if (state.currentView === "drugs" && state.drugSearch) parts.push(state.drugSearch);
+  if (state.currentView === "chemicals" && state.chemSearch) parts.push(state.chemSearch);
+  if (state.currentView === "standalone") {
+    if (state.famOnlySearch) parts.push(state.famOnlySearch);
+    if (state.specGenSearch) parts.push(state.specGenSearch);
+    if (state.qbankSearch) parts.push(state.qbankSearch);
+  }
+  return parts.join(" ").trim();
+}
+
+function applySearchHighlights(rootEl, query) {
+  if (!rootEl) return;
+  rootEl.querySelectorAll("mark.search-hit").forEach((m) => {
+    const parent = m.parentNode;
+    if (!parent) return;
+    while (m.firstChild) parent.insertBefore(m.firstChild, m);
+    parent.removeChild(m);
+    parent.normalize();
+  });
+
+  const q = (query || "").trim();
+  if (!q) return;
+
+  const tokens = Array.from(new Set(q.split(/\s+/).filter(Boolean)))
+    .sort((a, b) => b.length - a.length);
+  if (!tokens.length) return;
+
+  const escaped = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const regex = new RegExp(`(${escaped.join("|")})`, "gi");
+
+  const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      const p = node.parentElement;
+      if (!p) return NodeFilter.FILTER_REJECT;
+      if (p.closest("script, style, textarea, input, select, option, button, svg, mark.search-hit, .list-pane")) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+
+  const textNodes = [];
+  let n;
+  while ((n = walker.nextNode())) textNodes.push(n);
+
+  for (const node of textNodes) {
+    const val = node.nodeValue;
+    regex.lastIndex = 0;
+    if (!regex.test(val)) continue;
+    regex.lastIndex = 0;
+
+    const frag = document.createDocumentFragment();
+    let lastIdx = 0;
+    let match;
+    while ((match = regex.exec(val)) !== null) {
+      if (match.index > lastIdx) {
+        frag.appendChild(document.createTextNode(val.slice(lastIdx, match.index)));
+      }
+      const mark = document.createElement("mark");
+      mark.className = "search-hit";
+      mark.textContent = match[0];
+      frag.appendChild(mark);
+      lastIdx = match.index + match[0].length;
+      if (match[0].length === 0) break;
+    }
+    if (lastIdx < val.length) {
+      frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+    }
+    if (node.parentNode) {
+      node.parentNode.replaceChild(frag, node);
+    }
+  }
 }
 
 function render() {
@@ -1036,6 +1126,8 @@ function render() {
   } else if (state.currentView === "standalone") {
     renderStandaloneView(container);
   }
+
+  applySearchHighlights(container, getActiveSearchQuery());
 
   // Restore left list scroll synchronously right after DOM update (zero flicker!)
   restoreListScrollSync(false);

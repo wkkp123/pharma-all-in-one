@@ -835,6 +835,72 @@
       });
       container.appendChild(sec);
     });
+    applySearchHighlights(container, state.refSearch);
+  }
+
+  function applySearchHighlights(rootEl, query) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll("mark.search-hit").forEach((m) => {
+      const parent = m.parentNode;
+      if (!parent) return;
+      while (m.firstChild) parent.insertBefore(m.firstChild, m);
+      parent.removeChild(m);
+      parent.normalize();
+    });
+
+    const q = (query || "").trim();
+    if (!q) return;
+
+    const tokens = Array.from(new Set(q.split(/\s+/).filter(Boolean)))
+      .sort((a, b) => b.length - a.length);
+    if (!tokens.length) return;
+
+    const escaped = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const regex = new RegExp(`(${escaped.join("|")})`, "gi");
+
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const p = node.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        if (p.closest("script, style, textarea, input, select, option, button, svg, mark.search-hit")) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+
+    const textNodes = [];
+    let n;
+    while ((n = walker.nextNode())) textNodes.push(n);
+
+    for (const node of textNodes) {
+      const val = node.nodeValue;
+      regex.lastIndex = 0;
+      if (!regex.test(val)) continue;
+      regex.lastIndex = 0;
+
+      const frag = document.createDocumentFragment();
+      let lastIdx = 0;
+      let match;
+      while ((match = regex.exec(val)) !== null) {
+        if (match.index > lastIdx) {
+          frag.appendChild(document.createTextNode(val.slice(lastIdx, match.index)));
+        }
+        const mark = document.createElement("mark");
+        mark.className = "search-hit";
+        mark.textContent = match[0];
+        frag.appendChild(mark);
+        lastIdx = match.index + match[0].length;
+        if (match[0].length === 0) break;
+      }
+      if (lastIdx < val.length) {
+        frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+      }
+      if (node.parentNode) {
+        node.parentNode.replaceChild(frag, node);
+      }
+    }
   }
 
   document.getElementById("ref-search").addEventListener("input", (e) => {
@@ -1054,7 +1120,71 @@
     if (e.target === modalOverlay) closeModal();
   });
 
+  // ==================== VIEW & SCROLL PERSISTENCE ====================
+  const VIEW_STORAGE_KEY = "np_quiz_view_v1";
+  let viewSaveTimer = null;
+
+  function getActiveTabName() {
+    const activeTab = document.querySelector(".nav-tab.active");
+    return activeTab ? activeTab.dataset.tab : "quiz";
+  }
+
+  function saveViewState() {
+    try {
+      const galSel = document.getElementById("gal-chapter-select");
+      localStorage.setItem(VIEW_STORAGE_KEY, JSON.stringify({
+        activeTab: getActiveTabName(),
+        refCategory: state.refCategory,
+        refSearch: state.refSearch,
+        refView: state.refView,
+        refOnlyBookmarked: state.refOnlyBookmarked,
+        galChapter: galSel ? galSel.value : "",
+        winScroll: window.scrollY || 0
+      }));
+    } catch (e) {}
+  }
+
+  function scheduleSaveViewState() {
+    clearTimeout(viewSaveTimer);
+    viewSaveTimer = setTimeout(saveViewState, 150);
+  }
+
+  function restoreViewState() {
+    try {
+      const raw = localStorage.getItem(VIEW_STORAGE_KEY);
+      if (!raw) return null;
+      const sv = JSON.parse(raw);
+      if (typeof sv.refCategory === "string") state.refCategory = sv.refCategory;
+      if (typeof sv.refSearch === "string") state.refSearch = sv.refSearch;
+      if (typeof sv.refView === "string") state.refView = sv.refView;
+      if (typeof sv.refOnlyBookmarked === "boolean") state.refOnlyBookmarked = sv.refOnlyBookmarked;
+
+      const refSearchEl = document.getElementById("ref-search");
+      if (refSearchEl) refSearchEl.value = state.refSearch || "";
+      const refBmBtn = document.getElementById("btn-ref-bookmark-only");
+      if (refBmBtn) refBmBtn.classList.toggle("active", !!state.refOnlyBookmarked);
+      document.querySelectorAll("#ref-view-group .seg-btn").forEach((b) =>
+        b.classList.toggle("active", b.dataset.view === state.refView)
+      );
+
+      if (sv.activeTab) {
+        const targetTabBtn = document.querySelector(`.nav-tab[data-tab="${sv.activeTab}"]`);
+        const targetPanel = document.getElementById(`tab-${sv.activeTab}`);
+        if (targetTabBtn && targetPanel) {
+          document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          targetTabBtn.classList.add("active");
+          targetPanel.classList.add("active");
+        }
+      }
+      return sv;
+    } catch (e) {
+      return null;
+    }
+  }
+
   // ==================== INIT ====================
+  const restoredView = restoreViewState();
   applyGlobalRotateClass();
   updateWrongBadge();
   updateBookmarkBadges();
@@ -1062,4 +1192,28 @@
   renderRefPills();
   renderReference();
   initGallery();
+
+  if (restoredView) {
+    const galSel = document.getElementById("gal-chapter-select");
+    if (galSel && restoredView.galChapter) {
+      galSel.value = restoredView.galChapter;
+      galSel.dispatchEvent(new Event("change"));
+    }
+    const applySavedScroll = () => {
+      if (typeof restoredView.winScroll === "number" && restoredView.winScroll > 0) {
+        window.scrollTo(0, restoredView.winScroll);
+      }
+    };
+    requestAnimationFrame(() => {
+      applySavedScroll();
+      setTimeout(applySavedScroll, 100);
+    });
+  }
+
+  window.addEventListener("scroll", scheduleSaveViewState, { passive: true });
+  document.addEventListener("click", scheduleSaveViewState, { passive: true });
+  document.addEventListener("input", scheduleSaveViewState, { passive: true });
+  document.addEventListener("change", scheduleSaveViewState, { passive: true });
+  window.addEventListener("beforeunload", saveViewState);
+  window.addEventListener("pagehide", saveViewState);
 })();
