@@ -56,6 +56,7 @@ function saveNavState() {
       qbankTab: state.qbankTab,
       hideMnemonics: state.hideMnemonics,
       hideAnswers: state.hideAnswers,
+      cardScale: state.cardScale,
       scrollByKey: state.scrollByKey || {},
       listScrollByView: state.listScrollByView || {},
     };
@@ -134,6 +135,7 @@ const state = {
 
   hideMnemonics: false,
   hideAnswers: true,
+  cardScale: 1,
   activeQuickPeek: null, // { kind: 'drug' | 'chem' | 'np', id }
 
   user: loadUserState(),
@@ -160,6 +162,20 @@ function saveUserState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.user));
   } catch (_) {}
   updateUserCounts();
+}
+
+function applyCardScale() {
+  const clamped = Math.round(Math.max(0.85, Math.min(1.45, state.cardScale)) * 100) / 100;
+  state.cardScale = clamped;
+  document.documentElement.style.setProperty("--card-scale", String(clamped));
+  const lbl = document.getElementById("btn-font-reset");
+  if (lbl) lbl.textContent = `${Math.round(clamped * 100)}%`;
+}
+
+function setCardScale(next) {
+  state.cardScale = next;
+  applyCardScale();
+  saveNavState();
 }
 
 function showToast(msg) {
@@ -297,8 +313,12 @@ async function init() {
   if (nav.qbankTab) state.qbankTab = nav.qbankTab;
   if (typeof nav.hideMnemonics === "boolean") state.hideMnemonics = nav.hideMnemonics;
   if (typeof nav.hideAnswers === "boolean") state.hideAnswers = nav.hideAnswers;
+  if (typeof nav.cardScale === "number" && nav.cardScale >= 0.85 && nav.cardScale <= 1.5) {
+    state.cardScale = nav.cardScale;
+  }
   state.scrollByKey = nav.scrollByKey || {};
   state.listScrollByView = nav.listScrollByView || {};
+  applyCardScale();
 
   // Sync top controls UI with restored state
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === state.currentView));
@@ -341,6 +361,11 @@ function bindGlobalControls() {
       }
     });
   });
+
+  // Card-only font scale controls (leaves topbar slim!)
+  document.getElementById("btn-font-dec").addEventListener("click", () => setCardScale(state.cardScale - 0.1));
+  document.getElementById("btn-font-inc").addEventListener("click", () => setCardScale(state.cardScale + 0.1));
+  document.getElementById("btn-font-reset").addEventListener("click", () => setCardScale(1));
 
   // Study toggles
   document.getElementById("toggle-hide-mnemonics").addEventListener("change", (e) => {
